@@ -1,4 +1,4 @@
-# 🚀✅ DinoDex — Enciclopédia Interativa de Dinossauros ✅🚀
+# DinoDex — Enciclopédia Interativa de Dinossauros
 
 <p align="center">
   <img src="./src/assets/branding/dinodex-logoextended.svg" alt="DinoDex Logo" width="420">
@@ -13,7 +13,6 @@
   <a href="#-funcionalidades">Funcionalidades</a> •
   <a href="#-estrutura-do-projeto">Estrutura</a> •
   <a href="#-layout">Layout</a> •
-  <a href="#-como-executar-o-projeto">Como executar</a> •
   <a href="#-tecnologias">Tecnologias</a> •
   <a href="#-api">API</a> •
   <a href="#-autor">Autor</a>
@@ -132,42 +131,6 @@ DinoDex/
         ├── dinoatlas.html
         └── dinodex.html
 ```
-
----
-
-## 🚀 Como executar o projeto
-
-### Pré-requisitos
-
-Antes de começar, você precisará das seguintes ferramentas:
-
-- [Git](https://git-scm.com/)
-- [Visual Studio Code](https://code.visualstudio.com/)
-- [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) (extensão recomendada).
-
-### Executando localmente
-
-1. Clone o repositório:
-
-```bash
-git clone https://github.com/Dferreiraz/DinoDex.git
-```
-
-2. Acesse a pasta do projeto:
-
-```bash
-cd DinoDex
-```
-
-3. Abra a pasta no Visual Studio Code.
-
-4. Execute o arquivo `index.html` utilizando a extensão Live Server.
-
-5. Escolha entre DinoAtlas e DinoDex no menu principal.
-
-**Observação:** o projeto consome dados de uma API hospedada externamente. Portanto, é necessário possuir conexão com a internet para carregar as informações dos dinossauros e os recursos externos utilizados pela aplicação.
-
----
 
 ## 🛠 Tecnologias
 
