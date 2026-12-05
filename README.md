@@ -1,12 +1,23 @@
 # 🚀✅ DinoDex — Enciclopédia Interativa de Dinossauros ✅🚀
 
-\<p align="center">
-&#x20; \<img src="./src/assets/branding/dinodex-logoextended.svg" alt="DinoDex Logo" width="420">
-\</p>
+<p align="center">
+  <img src="./src/assets/branding/dinodex-logoextended.svg" alt="DinoDex Logo" width="420">
+</p>
 
-\<p align="center">   Uma enciclopédia interativa que conecta o mundo pré-histórico à tecnologia, utilizando dados da minha própria API REST, DinoAtlasAPI. \</p>
+<p align="center">
+  Uma enciclopédia interativa que conecta o mundo pré-histórico à tecnologia, utilizando dados da minha própria API REST, DinoAtlasAPI.
+</p>
 
-\<p align="center">   \<a href="#-sobre-o-projeto">Sobre\</a> •   \<a href="#-funcionalidades">Funcionalidades\</a> •   \<a href="#-estrutura-do-projeto">Estrutura\</a> •   \<a href="#-layout">Layout\</a>  •   \<a href="#-tecnologias">Tecnologias\</a> •   \<a href="#-api">API\</a> •   \<a href="#-autor">Autor\</a> \</p>
+<p align="center">
+  <a href="#-sobre-o-projeto">Sobre</a> •
+  <a href="#-funcionalidades">Funcionalidades</a> •
+  <a href="#-estrutura-do-projeto">Estrutura</a> •
+  <a href="#-layout">Layout</a> •
+  <a href="#-como-executar-o-projeto">Como executar</a> •
+  <a href="#-tecnologias">Tecnologias</a> •
+  <a href="#-api">API</a> •
+  <a href="#-autor">Autor</a>
+</p>
 
 ---
 
@@ -124,6 +135,40 @@ DinoDex/
 
 ---
 
+## 🚀 Como executar o projeto
+
+### Pré-requisitos
+
+Antes de começar, você precisará das seguintes ferramentas:
+
+- [Git](https://git-scm.com/)
+- [Visual Studio Code](https://code.visualstudio.com/)
+- [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) (extensão recomendada).
+
+### Executando localmente
+
+1. Clone o repositório:
+
+```bash
+git clone https://github.com/Dferreiraz/DinoDex.git
+```
+
+2. Acesse a pasta do projeto:
+
+```bash
+cd DinoDex
+```
+
+3. Abra a pasta no Visual Studio Code.
+
+4. Execute o arquivo `index.html` utilizando a extensão Live Server.
+
+5. Escolha entre DinoAtlas e DinoDex no menu principal.
+
+**Observação:** o projeto consome dados de uma API hospedada externamente. Portanto, é necessário possuir conexão com a internet para carregar as informações dos dinossauros e os recursos externos utilizados pela aplicação.
+
+---
+
 ## 🛠 Tecnologias
 
 As seguintes tecnologias e ferramentas foram utilizadas no desenvolvimento:
@@ -169,9 +214,9 @@ A comunicação acontece por meio de requisições HTTP utilizando a Fetch API d
 
 ## 🦸 Autor
 
-\<a href="[https://github.com/Dferreiraz](https://github.com/Dferreiraz)">
-&#x20; \<strong>Davi Ferreira\</strong>
-\</a>
+<a href="https://github.com/Dferreiraz">
+  <strong>Davi Ferreira</strong>
+</a>
 
 Desenvolvedor Front-End.
 
@@ -180,8 +225,8 @@ Desenvolvedor Front-End.
 
 ---
 
-\<p align="center">
-&#x20; Desenvolvido por \<strong>Davi Ferreira\</strong> 👋🏽
-&#x20; \<br>
-&#x20; \<a href="[https://github.com/Dferreiraz](https://github.com/Dferreiraz)">Entre em contato!\</a>
-\</p>
+<p align="center">
+  Desenvolvido por <strong>Davi Ferreira</strong> 👋🏽
+  <br>
+  <a href="https://github.com/Dferreiraz">Entre em contato!</a>
+</p>
