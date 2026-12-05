@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' https: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' https://cdn.tailwindcss.com; connect-src 'self' https://dinoapi-swg8.onrender.com;" />
+  <title>DinoDex — Scanner Paleontológico</title>
+
+  <link rel="icon" type="image/svg+xml" href="../assets/branding/dinodex-logo.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../js/tailwind.config.js"></script>
+  <script src="../js/dinodex.js" defer></script>
+</head>
+<body class="bg-dino-forest text-dino-bone font-sans antialiased leading-[1.55] min-h-screen flex flex-col selection:bg-dino-laranja selection:text-dino-forest">
+
+  <!-- Header -->
+  <header class="site-header border-b border-dino-borda bg-dino-forest/95 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-[1180px] mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+      <div class="flex items-center justify-between w-full md:w-auto gap-4">
+        <a href="../../index.html" class="brand-link flex items-center gap-3 group focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-4 rounded-atlas-sm">
+          <img
+            src="../assets/branding/dinodex-logo.svg"
+            alt="Logo DinoDex"
+            class="brand-logo w-9 h-9 rounded-atlas-sm border border-dino-borda object-cover group-hover:border-dino-laranja transition-colors"
+          />
+          <div>
+            <h1 class="font-titulo font-semibold text-xl tracking-tight text-dino-bone leading-none">
+              Dino<span class="text-dino-laranja">Dex</span>
+            </h1>
+            <p class="text-xs text-dino-bone-suave mt-0.5">Scanner de espécies da DinoAtlasAPI</p>
+          </div>
+        </a>
+
+        <a
+          href="../../index.html"
+          class="home-return-btn md:hidden inline-flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-atlas-sm bg-dino-card hover:bg-dino-card-alt border border-dino-borda text-dino-fossil hover:text-dino-bone transition-colors focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-2"
+        >
+          <svg class="w-3.5 h-3.5 text-dino-laranja" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          </svg>
+          <span>Menu Principal</span>
+        </a>
+      </div>
+
+      <div class="w-full md:w-auto flex items-center gap-2.5">
+        <form id="search-form" class="search-form flex-1 md:flex-initial flex items-center gap-2">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Buscar por nome ou número (ex: Tyrannosaurus, 1)"
+            aria-label="Buscar dinossauro"
+            class="search-input w-full md:w-72 lg:w-80 px-3.5 py-2 rounded-atlas-sm bg-dino-card border border-dino-borda text-sm text-dino-bone placeholder:text-dino-bone-suave/60 focus:outline-none focus:border-dino-laranja transition-colors"
+          />
+          <button
+            type="submit"
+            class="search-submit-btn px-4 py-2 rounded-atlas-sm bg-dino-laranja hover:bg-dino-laranja-claro text-dino-forest font-bold text-sm transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-2"
+          >
+            Pesquisar
+          </button>
+        </form>
+
+        <a
+          href="../../index.html"
+          class="home-return-btn hidden md:inline-flex items-center gap-2 px-3.5 py-2 rounded-atlas-sm bg-dino-card hover:bg-dino-card-alt border border-dino-borda hover:border-dino-fossil text-dino-bone text-sm font-medium transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-2"
+        >
+          <svg class="w-4 h-4 text-dino-laranja" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          </svg>
+          <span>Menu Principal</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Layout Principal -->
+  <div class="app-layout flex-1 max-w-[1180px] w-full mx-auto px-4 py-6 sm:py-8 flex flex-col lg:flex-row gap-6 items-start">
+
+    <!-- Sidebar -->
+    <nav aria-label="Menu principal" class="sidebar-nav w-full lg:w-44 shrink-0 flex lg:flex-col gap-2 bg-dino-card border border-dino-borda rounded-atlas p-2 shadow-card">
+      <a
+        href="../../index.html"
+        id="nav-home"
+        class="sidebar-link flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-2.5 px-3.5 py-2.5 rounded-atlas-sm bg-dino-green/40 border border-dino-fossil/40 text-dino-bone font-medium text-sm hover:border-dino-laranja transition-colors focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-2"
+      >
+        <span aria-hidden="true">🏠</span>
+        <span>Início</span>
+      </a>
+
+      <button
+        type="button"
+        id="nav-about"
+        class="sidebar-btn flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-2.5 px-3.5 py-2.5 rounded-atlas-sm bg-dino-card-alt/60 hover:bg-dino-card-alt border border-transparent hover:border-dino-borda text-dino-bone-suave hover:text-dino-bone font-medium text-sm transition-colors focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-2"
+      >
+        <span aria-hidden="true">📖</span>
+        <span>Sobre</span>
+      </button>
+    </nav>
+
+    <!-- Dispositivo DinoDex -->
+    <div class="scanner-wrapper flex-1 w-full">
+      <div class="scanner-chassis rounded-atlas bg-dino-card border-2 border-dino-borda shadow-card p-3 sm:p-5">
+        <div class="grid grid-cols-1 xl:grid-cols-[1fr_14px_1fr] gap-4 xl:gap-3 items-stretch">
+
+          <!-- Painel Esquerdo -->
+          <section aria-label="Tela principal da DinoDex" class="scanner-panel-left rounded-atlas bg-dino-forest-alt border border-dino-borda p-4 sm:p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-dino-borda">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full bg-dino-laranja border-4 border-dino-bone/80 shadow-inner flex items-center justify-center">
+                  <div class="w-3 h-3 rounded-full bg-dino-laranja-claro -translate-x-1 -translate-y-1"></div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-dino-laranja-escuro border border-black/40"></span>
+                  <span class="w-3 h-3 rounded-full bg-dino-laranja-claro border border-black/40"></span>
+                  <span class="w-3 h-3 rounded-full bg-dino-fossil border border-black/40"></span>
+                </div>
+              </div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-dino-fossil">
+                DinoDex MK-I
+              </span>
+            </div>
+
+            <div id="main-screen" class="main-screen relative rounded-atlas bg-dino-bone text-dino-forest p-4 border-4 border-dino-borda flex-1 flex flex-col justify-between">
+              <div id="loading-left" class="loading-overlay absolute inset-0 bg-dino-bone/90 backdrop-blur-[1px] rounded-atlas-sm flex items-center justify-center font-mono text-xs uppercase tracking-wider text-dino-forest font-bold z-10">
+                Carregando dados...
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between text-xs font-mono font-bold uppercase text-dino-green mb-1">
+                  <span id="dino-num">Nº ---</span>
+                  <span id="dino-period">Era -</span>
+                </div>
+
+                <h2 id="dino-name" class="dino-name font-titulo text-2xl sm:text-3xl font-semibold text-dino-forest capitalize truncate mb-3">
+                  Selecione um dinossauro
+                </h2>
+
+                <div class="specimen-frame h-52 sm:h-60 rounded-atlas-sm bg-dino-forest/10 border-2 border-dino-forest/20 flex items-center justify-center overflow-hidden p-3 mb-3">
+                  <span id="img-placeholder" class="font-titulo text-5xl text-dino-green/50 select-none">?</span>
+                  <img id="dino-img" src="" alt="" class="hidden max-h-full max-w-full object-contain drop-shadow" />
+                </div>
+
+                <div id="type-row" class="badge-list flex flex-wrap items-center gap-2 min-h-[26px] mb-3"></div>
+              </div>
+
+              <div>
+                <div class="quick-stats grid grid-cols-3 gap-2 mb-4">
+                  <div class="rounded-atlas-sm bg-dino-forest/10 border border-dino-forest/15 px-2.5 py-2 text-center">
+                    <span class="block text-[10px] font-mono uppercase text-dino-green">Comprimento</span>
+                    <strong id="stat-length" class="text-sm font-mono font-bold text-dino-forest">--</strong>
+                  </div>
+                  <div class="rounded-atlas-sm bg-dino-forest/10 border border-dino-forest/15 px-2.5 py-2 text-center">
+                    <span class="block text-[10px] font-mono uppercase text-dino-green">Peso</span>
+                    <strong id="stat-weight" class="text-sm font-mono font-bold text-dino-forest">--</strong>
+                  </div>
+                  <div class="rounded-atlas-sm bg-dino-forest/10 border border-dino-forest/15 px-2.5 py-2 text-center">
+                    <span class="block text-[10px] font-mono uppercase text-dino-green">Período</span>
+                    <strong id="stat-era" class="text-sm font-mono font-bold text-dino-forest truncate block">--</strong>
+                  </div>
+                </div>
+
+                <div aria-hidden="true" class="flex flex-col gap-1 max-w-[140px] mx-auto mb-4">
+                  <div class="h-0.5 rounded-full bg-dino-forest/25"></div>
+                  <div class="h-0.5 rounded-full bg-dino-forest/25"></div>
+                  <div class="h-0.5 rounded-full bg-dino-forest/25"></div>
+                </div>
+
+                <div class="nav-controls grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+                  <button
+                    type="button"
+                    id="prev-btn"
+                    class="prev-specimen-btn px-3 py-2.5 rounded-atlas-sm bg-dino-forest hover:bg-dino-green text-dino-bone font-mono text-xs font-bold uppercase transition-colors focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-2"
+                  >
+                    ◀ Anterior
+                  </button>
+
+                  <div aria-hidden="true" class="relative w-8 h-8 flex items-center justify-center">
+                    <span class="absolute w-8 h-2.5 rounded-sm bg-dino-forest"></span>
+                    <span class="absolute w-2.5 h-8 rounded-sm bg-dino-forest"></span>
+                  </div>
+
+                  <button
+                    type="button"
+                    id="next-btn"
+                    class="next-specimen-btn px-3 py-2.5 rounded-atlas-sm bg-dino-forest hover:bg-dino-green text-dino-bone font-mono text-xs font-bold uppercase transition-colors focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-2"
+                  >
+                    Próximo ▶
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Dobradiça -->
+          <div aria-hidden="true" class="scanner-hinge hidden xl:flex flex-col justify-between items-center py-6 bg-dino-forest-alt border border-dino-borda rounded-full">
+            <span class="w-2.5 h-2.5 rounded-full bg-dino-borda"></span>
+            <span class="w-1 flex-1 my-3 rounded-full bg-dino-borda/60"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-dino-borda"></span>
+          </div>
+
+          <!-- Painel Direito -->
+          <section aria-label="Painel de controle da DinoDex" class="scanner-panel-right rounded-atlas bg-dino-forest-alt border border-dino-borda p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div class="terminal-bar flex items-center gap-3 rounded-atlas-sm bg-dino-forest border border-dino-borda px-3.5 py-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-dino-fossil shrink-0 motion-safe:animate-pulse"></span>
+              <p id="mini-screen" class="font-mono text-xs text-dino-fossil truncate flex-1">
+                Aguardando seleção...
+              </p>
+            </div>
+
+            <!-- Abas -->
+            <div id="tab-list" role="tablist" aria-label="Abas de informação" class="tab-grid grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <button
+                type="button"
+                class="tab-btn active flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-atlas-sm bg-dino-laranja text-dino-forest font-bold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-2"
+                data-tab="info"
+                role="tab"
+                aria-selected="true"
+              >
+                <span aria-hidden="true" class="text-base">📋</span>
+                <span>Informações</span>
+              </button>
+
+              <button
+                type="button"
+                class="tab-btn flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-atlas-sm bg-dino-card hover:bg-dino-card-alt border border-dino-borda text-dino-bone-suave font-medium text-xs transition-colors focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-2"
+                data-tab="stats"
+                role="tab"
+                aria-selected="false"
+              >
+                <span aria-hidden="true" class="text-base">📏</span>
+                <span>Dimensões</span>
+              </button>
+
+              <button
+                type="button"
+                class="tab-btn flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-atlas-sm bg-dino-card hover:bg-dino-card-alt border border-dino-borda text-dino-bone-suave font-medium text-xs transition-colors focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-2"
+                data-tab="taxonomy"
+                role="tab"
+                aria-selected="false"
+              >
+                <span aria-hidden="true" class="text-base">🦴</span>
+                <span>Taxonomia</span>
+              </button>
+
+              <button
+                type="button"
+                class="tab-btn flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-atlas-sm bg-dino-card hover:bg-dino-card-alt border border-dino-borda text-dino-bone-suave font-medium text-xs transition-colors focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-2"
+                data-tab="traits"
+                role="tab"
+                aria-selected="false"
+              >
+                <span aria-hidden="true" class="text-base">🦖</span>
+                <span>Anatomia</span>
+              </button>
+
+              <button
+                type="button"
+                class="tab-btn col-span-2 sm:col-span-2 flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-atlas-sm bg-dino-card hover:bg-dino-card-alt border border-dino-borda text-dino-bone-suave font-medium text-xs transition-colors focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-2"
+                data-tab="habitat"
+                role="tab"
+                aria-selected="false"
+              >
+                <span aria-hidden="true" class="text-base">🌎</span>
+                <span>Habitat &amp; Descoberta</span>
+              </button>
+            </div>
+
+            <!-- Conteúdo das Abas -->
+            <div class="content-screen relative rounded-atlas bg-dino-bone text-dino-forest p-4 sm:p-5 border-4 border-dino-borda min-h-[260px] flex-1">
+              <div id="loading-right" class="loading-overlay hidden absolute inset-0 bg-dino-bone/90 rounded-atlas-sm flex items-center justify-center font-mono text-xs uppercase tracking-wider text-dino-forest font-bold z-10">
+                Carregando...
+              </div>
+
+              <div class="tab-pane active" id="pane-info">
+                <h3 class="font-mono text-sm font-bold uppercase tracking-wider text-dino-laranja-escuro pb-2 mb-3 border-b border-dino-forest/15">
+                  Informações
+                </h3>
+
+                <div class="grid grid-cols-2 gap-3 text-sm mb-4">
+                  <div>
+                    <p class="text-[11px] font-mono uppercase text-dino-green">Nome</p>
+                    <p id="info-name" class="font-bold text-dino-forest">—</p>
+                  </div>
+                  <div>
+                    <p class="text-[11px] font-mono uppercase text-dino-green">Registro</p>
+                    <p id="info-num" class="font-mono font-bold text-dino-forest">—</p>
+                  </div>
+                  <div>
+                    <p class="text-[11px] font-mono uppercase text-dino-green">Dieta</p>
+                    <p id="info-diet" class="font-bold text-dino-forest">—</p>
+                  </div>
+                  <div>
+                    <p class="text-[11px] font-mono uppercase text-dino-green">Comprimento / Peso</p>
+                    <p id="info-dimensions" class="font-bold text-dino-forest">—</p>
+                  </div>
+                </div>
+
+                <div>
+                  <p class="text-[11px] font-mono uppercase text-dino-green mb-1">Descrição</p>
+                  <p id="info-desc" class="text-sm text-dino-forest/90 leading-relaxed">
+                    Use a busca acima ou os botões Anterior e Próximo para carregar um dinossauro.
+                  </p>
+                </div>
+              </div>
+
+              <div class="tab-pane hidden" id="pane-stats">
+                <h3 class="font-mono text-sm font-bold uppercase tracking-wider text-dino-laranja-escuro pb-2 mb-3 border-b border-dino-forest/15">
+                  Dimensões &amp; Escala
+                </h3>
+                <div id="stats-container" class="space-y-3 text-sm"></div>
+              </div>
+
+              <div class="tab-pane hidden" id="pane-taxonomy">
+                <h3 class="font-mono text-sm font-bold uppercase tracking-wider text-dino-laranja-escuro pb-2 mb-3 border-b border-dino-forest/15">
+                  Classificação Taxonômica
+                </h3>
+                <div id="taxonomy-container" class="space-y-2.5 text-sm">
+                  <p class="text-dino-forest/80">Sem dados taxonômicos carregados.</p>
+                </div>
+              </div>
+
+              <div class="tab-pane hidden" id="pane-traits">
+                <h3 class="font-mono text-sm font-bold uppercase tracking-wider text-dino-laranja-escuro pb-2 mb-3 border-b border-dino-forest/15">
+                  Anatomia &amp; Locomoção
+                </h3>
+                <div id="traits-container" class="space-y-2.5 text-sm"></div>
+              </div>
+
+              <div class="tab-pane hidden" id="pane-habitat">
+                <h3 class="font-mono text-sm font-bold uppercase tracking-wider text-dino-laranja-escuro pb-2 mb-3 border-b border-dino-forest/15">
+                  Habitat &amp; Descoberta
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <h4 class="text-[11px] font-mono uppercase text-dino-green">Região / Continente</h4>
+                    <p id="region-val" class="font-bold text-dino-forest">—</p>
+                  </div>
+                  <div>
+                    <h4 class="text-[11px] font-mono uppercase text-dino-green">Período Geológico</h4>
+                    <p id="period-val" class="font-bold text-dino-forest">—</p>
+                  </div>
+                  <div>
+                    <h4 class="text-[11px] font-mono uppercase text-dino-green">Habitat</h4>
+                    <p id="habitat-val" class="font-bold text-dino-forest">—</p>
+                  </div>
+                  <div>
+                    <h4 class="text-[11px] font-mono uppercase text-dino-green">Ano / Descoberta</h4>
+                    <p id="discovery-val" class="font-bold text-dino-forest">—</p>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <h4 class="text-[11px] font-mono uppercase text-dino-green mb-1">Destaques</h4>
+                    <div id="tags-list" class="flex flex-wrap gap-1.5"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div aria-hidden="true" class="flex items-center justify-between gap-2 pt-1">
+              <div class="flex items-center gap-2 flex-1">
+                <span class="h-3 flex-1 rounded-sm bg-dino-bone/90"></span>
+                <span class="h-3 flex-1 rounded-sm bg-dino-bone/90"></span>
+                <span class="h-3 flex-1 rounded-sm bg-dino-green"></span>
+                <span class="h-3 flex-1 rounded-sm bg-dino-green"></span>
+              </div>
+              <span class="w-4 h-4 rounded-full bg-dino-laranja shrink-0"></span>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer border-t border-dino-borda bg-dino-forest-alt py-6 mt-auto">
+    <div class="max-w-[1180px] mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-dino-bone-suave">
+      <p>
+        DinoDex &copy; <span id="current-year"></span> — Desenvolvido por <a href="https://github.com/Dferreiraz" target="_blank" rel="noopener noreferrer" class="text-dino-bone hover:text-dino-laranja underline underline-offset-4">Dferreiraz</a>.
+      </p>
+      <p class="font-mono text-dino-fossil">
+        Powered by DinoAtlasAPI
+      </p>
+    </div>
+  </footer>
+
+  <!-- Modal Sobre -->
+  <div id="about-modal" class="about-modal hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="modal-card max-w-md w-full rounded-atlas bg-dino-card border border-dino-borda p-6 shadow-card">
+      <h2 class="font-titulo text-2xl font-semibold text-dino-bone mb-3">Sobre a DinoDex</h2>
+      <p class="text-sm text-dino-bone-suave leading-relaxed mb-5">
+        A <strong class="text-dino-bone">DinoDex</strong> é uma enciclopédia interativa inspirada nos scanners de campo clássicos. Todos os registros paleontológicos são consultados em tempo real através da <strong class="text-dino-fossil">DinoAtlasAPI</strong>.
+      </p>
+      <button
+        type="button"
+        id="close-about-btn"
+        class="modal-close-btn w-full py-2.5 px-4 rounded-atlas-sm bg-dino-laranja hover:bg-dino-laranja-claro text-dino-forest font-bold text-sm transition-colors focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-2"
+      >
+        Fechar
+      </button>
+    </div>
+  </div>
+
+</body>
+</html>
