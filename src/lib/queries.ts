@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import {
+  ApiRequestError,
   getClades,
   getDiets,
   getDinosaur,
@@ -26,7 +27,10 @@ export const dinosaurQueryOptions = (id: number) =>
     queryKey: ['dinosaur', id],
     queryFn: () => getDinosaur(id),
     staleTime: FIVE_MINUTES,
-    retry: 2,
+    retry: (failureCount, error) => {
+      if (error instanceof ApiRequestError && error.status === 404) return false
+      return failureCount < 2
+    },
   })
 
 export const dietsQueryOptions = () =>
