@@ -1,3 +1,4 @@
+import type { DinoSortField, SortOrder } from '../../lib/filters'
 import type { Diet, Period } from '../../lib/types'
 
 interface FilterBarProps {
@@ -5,10 +6,23 @@ interface FilterBarProps {
   periods: Period[]
   selectedDiet?: number | null
   selectedPeriod?: number | null
+  search?: string
+  sort?: DinoSortField
+  order?: SortOrder
+  totalResults?: number
   onDietChange?: (dietId: number | null) => void
   onPeriodChange?: (periodId: number | null) => void
+  onSortChange?: (sort: DinoSortField, order: SortOrder) => void
   onClear?: () => void
 }
+
+const SORT_OPTIONS: { value: string; label: string }[] = [
+  { value: 'name:asc', label: 'Nome (A-Z)' },
+  { value: 'name:desc', label: 'Nome (Z-A)' },
+  { value: 'length:desc', label: 'Comprimento (maior→menor)' },
+  { value: 'weight:desc', label: 'Peso (maior→menor)' },
+  { value: 'height:desc', label: 'Altura (maior→menor)' },
+]
 
 const selectClass =
   'rounded-atlas-sm border border-ink-border bg-ink-card px-3 py-2 text-sm text-paper focus:border-brand focus:outline-none'
@@ -18,14 +32,30 @@ export default function FilterBar({
   periods,
   selectedDiet = null,
   selectedPeriod = null,
+  search = '',
+  sort = 'name',
+  order = 'asc',
+  totalResults,
   onDietChange,
   onPeriodChange,
+  onSortChange,
   onClear,
 }: FilterBarProps) {
-  const hasFilters = selectedDiet !== null || selectedPeriod !== null
+  const hasFilters =
+    search.trim() !== '' ||
+    selectedDiet !== null ||
+    selectedPeriod !== null ||
+    sort !== 'name' ||
+    order !== 'asc'
+
+  const totalLabel = totalResults === 1 ? 'dinossauro encontrado' : 'dinossauros encontrados'
 
   return (
     <div className="flex flex-wrap items-center gap-3">
+      <div aria-live="polite" className="sr-only">
+        {totalResults !== undefined ? `${totalResults} ${totalLabel}` : ''}
+      </div>
+
       <div className="flex items-center gap-2">
         <label htmlFor="filter-diet" className="font-mono text-xs uppercase text-fossil">
           Dieta
@@ -70,13 +100,48 @@ export default function FilterBar({
         </select>
       </div>
 
+      <div className="flex items-center gap-2">
+        <label htmlFor="sort-dinos" className="font-mono text-xs uppercase text-fossil">
+          Ordenar
+        </label>
+        <select
+          id="sort-dinos"
+          aria-label="Ordenar por"
+          className={selectClass}
+          value={`${sort}:${order}`}
+          onChange={(event) => {
+            const [nextSort, nextOrder] = event.target.value.split(':') as [
+              DinoSortField,
+              SortOrder,
+            ]
+            onSortChange?.(nextSort, nextOrder)
+          }}
+        >
+          {SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
       {hasFilters && (
         <button
           type="button"
           onClick={onClear}
-          className="rounded-atlas-sm border border-ink-border px-3 py-2 text-xs font-medium text-paper-soft transition-colors hover:border-brand hover:text-paper"
+          className="inline-flex items-center gap-1.5 rounded-atlas-sm border border-ink-border px-3 py-2 text-xs font-medium text-paper-soft transition-colors hover:border-brand hover:text-paper"
         >
-          Limpar filtros
+          <svg
+            aria-hidden="true"
+            className="h-3.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          Limpar
         </button>
       )}
     </div>

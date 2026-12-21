@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { formatMeasurement } from '../../lib/utils'
 import type { EnrichedDinosaur } from '../../lib/types'
+import { formatMeasurement } from '../../lib/utils'
 import Badge from '../ui/Badge'
 import Modal from '../ui/Modal'
 
@@ -9,11 +10,22 @@ interface DinoModalProps {
   onClose: () => void
 }
 
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h3 className="mb-1.5 font-display text-sm font-semibold uppercase tracking-wide text-brand">
+        {title}
+      </h3>
+      {children}
+    </section>
+  )
+}
+
 export default function DinoModal({ dinosaur, onClose }: DinoModalProps) {
   return (
     <Modal isOpen={Boolean(dinosaur)} onClose={onClose} title={dinosaur?.name ?? 'Detalhes'}>
       {dinosaur && (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div>
             <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-atlas-sm border border-ink-border bg-ink-alt">
               <img
@@ -29,64 +41,99 @@ export default function DinoModal({ dinosaur, onClose }: DinoModalProps) {
               Imagem: {dinosaur.imageAuthor} · {dinosaur.imageLicense}
             </p>
 
-            <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
-              <div className="rounded-atlas-sm border border-ink-border bg-ink-alt p-2.5">
-                <dt className="font-mono text-[10px] uppercase text-fossil">Comprimento</dt>
-                <dd className="font-bold">{formatMeasurement(dinosaur.length, 'm')}</dd>
-              </div>
-              <div className="rounded-atlas-sm border border-ink-border bg-ink-alt p-2.5">
-                <dt className="font-mono text-[10px] uppercase text-fossil">Peso</dt>
-                <dd className="font-bold">{formatMeasurement(dinosaur.weight, 'kg')}</dd>
-              </div>
-              <div className="rounded-atlas-sm border border-ink-border bg-ink-alt p-2.5">
-                <dt className="font-mono text-[10px] uppercase text-fossil">Altura</dt>
-                <dd className="font-bold">{formatMeasurement(dinosaur.height, 'm')}</dd>
-              </div>
-              <div className="rounded-atlas-sm border border-ink-border bg-ink-alt p-2.5">
-                <dt className="font-mono text-[10px] uppercase text-fossil">Velocidade</dt>
-                <dd className="font-bold">{formatMeasurement(dinosaur.estimatedSpeed, 'km/h')}</dd>
-              </div>
-            </dl>
+            <div className="mt-4">
+              <Section title="Dimensões">
+                <dl className="grid grid-cols-2 gap-2 text-sm">
+                  <div className="rounded-atlas-sm border border-ink-border bg-ink-alt p-2.5">
+                    <dt className="font-mono text-[10px] uppercase text-fossil">Comprimento</dt>
+                    <dd className="font-bold">{formatMeasurement(dinosaur.length, 'm')}</dd>
+                  </div>
+                  <div className="rounded-atlas-sm border border-ink-border bg-ink-alt p-2.5">
+                    <dt className="font-mono text-[10px] uppercase text-fossil">Peso</dt>
+                    <dd className="font-bold">{formatMeasurement(dinosaur.weight, 'kg')}</dd>
+                  </div>
+                  <div className="rounded-atlas-sm border border-ink-border bg-ink-alt p-2.5">
+                    <dt className="font-mono text-[10px] uppercase text-fossil">Altura</dt>
+                    <dd className="font-bold">{formatMeasurement(dinosaur.height, 'm')}</dd>
+                  </div>
+                  <div className="rounded-atlas-sm border border-ink-border bg-ink-alt p-2.5">
+                    <dt className="font-mono text-[10px] uppercase text-fossil">Velocidade</dt>
+                    <dd className="font-bold">
+                      {formatMeasurement(dinosaur.estimatedSpeed, 'km/h')}
+                    </dd>
+                  </div>
+                </dl>
+              </Section>
+            </div>
           </div>
 
-          <div className="space-y-4 text-sm">
-            <div>
-              <p className="font-mono text-[11px] uppercase text-fossil">Nome científico</p>
+          <div className="space-y-5 text-sm">
+            <div className="flex flex-wrap gap-1.5">
+              {dinosaur.diet && <Badge variant="brand">{dinosaur.diet.name}</Badge>}
+              {dinosaur.period && <Badge variant="fossil">{dinosaur.period.name}</Badge>}
+              {dinosaur.family && <Badge>{dinosaur.family.name}</Badge>}
+              {dinosaur.status && <Badge variant="moss">{dinosaur.status}</Badge>}
+            </div>
+
+            <Section title="Identificação">
               <p className="italic text-paper">{dinosaur.scientificName}</p>
               <p className="text-paper-soft">Significado: {dinosaur.meaning}</p>
-            </div>
+            </Section>
 
-            <div className="flex flex-wrap gap-1.5">
-              {dinosaur.family && <Badge>{dinosaur.family.name}</Badge>}
-              {dinosaur.clade && <Badge variant="moss">{dinosaur.clade.name}</Badge>}
-              {dinosaur.habitat && <Badge variant="fossil">{dinosaur.habitat.name}</Badge>}
-            </div>
-
-            <div>
-              <p className="font-mono text-[11px] uppercase text-fossil">Descrição</p>
+            <Section title="Descrição">
               <p className="text-paper-soft">{dinosaur.description}</p>
-            </div>
+            </Section>
 
-            <div>
-              <p className="font-mono text-[11px] uppercase text-fossil">Características</p>
+            <Section title="Taxonomia">
+              <dl className="space-y-1 text-paper-soft">
+                <div className="flex justify-between gap-3 border-b border-ink-border pb-1">
+                  <dt className="font-mono text-[11px] uppercase text-fossil">Família</dt>
+                  <dd>{dinosaur.family?.name ?? '--'}</dd>
+                </div>
+                <div className="flex justify-between gap-3 border-b border-ink-border pb-1">
+                  <dt className="font-mono text-[11px] uppercase text-fossil">Clado</dt>
+                  <dd>{dinosaur.clade?.name ?? '--'}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="font-mono text-[11px] uppercase text-fossil">Período</dt>
+                  <dd>{dinosaur.period?.name ?? '--'}</dd>
+                </div>
+              </dl>
+            </Section>
+
+            <Section title="Habitat">
+              <p className="text-paper-soft">{dinosaur.habitat?.name ?? '--'}</p>
+            </Section>
+
+            <Section title="Características">
               <ul className="list-inside list-disc text-paper-soft">
                 {dinosaur.characteristics.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
-            </div>
+            </Section>
 
-            <div>
-              <p className="font-mono text-[11px] uppercase text-fossil">Curiosidades</p>
+            <Section title="Curiosidades">
               <ul className="list-inside list-disc text-paper-soft">
                 {dinosaur.curiosities.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
-            </div>
+            </Section>
+
+            {dinosaur.sources.length > 0 && (
+              <Section title="Fontes">
+                <ul className="list-inside list-disc text-paper-soft">
+                  {dinosaur.sources.map((source) => (
+                    <li key={source}>{source}</li>
+                  ))}
+                </ul>
+              </Section>
+            )}
 
             <Link
               to={`/dex/${dinosaur.id}`}
+              aria-label={`Ver ${dinosaur.name} no Scanner`}
               className="inline-flex rounded-atlas-sm bg-brand px-4 py-2 text-xs font-bold uppercase text-ink transition-colors hover:bg-brand-light"
             >
               Ver no Scanner

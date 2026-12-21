@@ -7,25 +7,10 @@ import SearchBar from '../components/ui/SearchBar'
 import Skeleton from '../components/ui/Skeleton'
 import { useDinoCatalog } from '../hooks/useDinoCatalog'
 import { useFilters } from '../hooks/useFilters'
-import {
-  filterDinosaurs,
-  paginate,
-  sortDinosaurs,
-  type DinoSortField,
-  type SortOrder,
-} from '../lib/filters'
+import { filterDinosaurs, paginate, sortDinosaurs } from '../lib/filters'
 import type { EnrichedDinosaur } from '../lib/types'
 
 const PAGE_SIZE = 24
-
-const SORT_OPTIONS: { value: string; label: string }[] = [
-  { value: 'name:asc', label: 'Nome (A–Z)' },
-  { value: 'name:desc', label: 'Nome (Z–A)' },
-  { value: 'length:desc', label: 'Comprimento (maior)' },
-  { value: 'weight:desc', label: 'Peso (maior)' },
-  { value: 'height:desc', label: 'Altura (maior)' },
-  { value: 'estimatedSpeed:desc', label: 'Velocidade (maior)' },
-]
 
 export default function AtlasPage() {
   const { dinosaurs, isLoading, isError, error, maps, refetch } = useDinoCatalog()
@@ -41,19 +26,27 @@ export default function AtlasPage() {
     () => sortDinosaurs(filtered, filters.sort, filters.order),
     [filtered, filters.sort, filters.order]
   )
-  const pagination = useMemo(
-    () => paginate(sorted, filters.page, PAGE_SIZE),
-    [sorted, filters.page]
-  )
+  const pagination = useMemo(() => paginate(sorted, filters.page, PAGE_SIZE), [sorted, filters.page])
+
+  const hasActiveFilters =
+    filters.search.trim() !== '' ||
+    filters.dietId !== null ||
+    filters.periodId !== null ||
+    filters.sort !== 'name' ||
+    filters.order !== 'asc'
+
+  const totalLabel = pagination.total === 1 ? 'dinossauro encontrado' : 'dinossauros encontrados'
 
   return (
     <section className="mx-auto max-w-[1180px] px-4 py-10">
-      <header className="mb-6">
-        <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-          DinoAtlas
-        </h1>
-        <p className="mt-1 text-sm text-paper-soft">
-          Catálogo completo de espécies da DinoAtlas API.
+      <header className="mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">DinoAtlas</h1>
+        <p className="text-sm text-paper-soft" aria-live="polite">
+          {isLoading
+            ? 'Carregando acervo…'
+            : isError
+              ? 'Falha ao carregar acervo'
+              : `${pagination.total} ${totalLabel}`}
         </p>
       </header>
 
@@ -64,37 +57,15 @@ export default function AtlasPage() {
           periods={periods}
           selectedDiet={filters.dietId}
           selectedPeriod={filters.periodId}
+          search={filters.search}
+          sort={filters.sort}
+          order={filters.order}
+          totalResults={isLoading || isError ? undefined : pagination.total}
           onDietChange={setDietId}
           onPeriodChange={setPeriodId}
+          onSortChange={(sort, order) => setFilters({ sort, order })}
           onClear={clearFilters}
         />
-      </div>
-
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-ink-border pb-3 text-xs font-mono text-fossil">
-        <p aria-live="polite">
-          {isLoading ? 'Carregando…' : `${pagination.total} dinossauro(s)`}
-        </p>
-        <div className="flex items-center gap-2">
-          <label htmlFor="sort-dinos" className="uppercase">
-            Ordenar
-          </label>
-          <select
-            id="sort-dinos"
-            aria-label="Ordenar dinossauros"
-            value={`${filters.sort}:${filters.order}`}
-            onChange={(event) => {
-              const [sort, order] = event.target.value.split(':') as [DinoSortField, SortOrder]
-              setFilters({ sort, order })
-            }}
-            className="rounded-atlas-sm border border-ink-border bg-ink-card px-3 py-1.5 text-xs text-paper focus:border-brand focus:outline-none"
-          >
-            {SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
       </div>
 
       {isLoading && (
@@ -104,11 +75,11 @@ export default function AtlasPage() {
           className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
           {Array.from({ length: 8 }, (_, index) => (
-            <div
-              key={index}
-              className="rounded-atlas border border-ink-border bg-ink-card p-4"
-            >
-              <Skeleton className="h-4 w-1/3" />
+            <div key={index} className="rounded-atlas border border-ink-border bg-ink-card p-4">
+              <div className="flex justify-between">
+                <Skeleton className="h-4 w-12" />
+                <Skeleton className="h-4 w-16" />
+              </div>
               <Skeleton className="my-3 h-40 w-full" />
               <Skeleton className="h-6 w-2/3" />
               <div className="mt-2 flex gap-2">
@@ -121,36 +92,35 @@ export default function AtlasPage() {
       )}
 
       {!isLoading && isError && (
-        <div
-          role="alert"
-          className="rounded-atlas border border-ink-border bg-ink-card p-8 text-center"
-        >
-          <p className="font-display text-xl text-paper">Não foi possível carregar o catálogo</p>
-          <p className="mt-2 text-sm text-paper-soft">
-            {error?.message ?? 'Erro inesperado ao consultar a DinoAtlas API.'}
-          </p>
-          <button
-            type="button"
-            onClick={refetch}
-            className="mt-5 rounded-atlas-sm bg-brand px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-brand-light"
-          >
-            Tentar novamente
-          </button>
-        </div>
+        <EmptyState
+          title="Erro ao carregar dinossauros"
+          description={error?.message ?? 'Erro inesperado ao consultar a DinoAtlas API.'}
+          action={
+            <button
+              type="button"
+              onClick={refetch}
+              className="rounded-atlas-sm bg-brand px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-brand-light"
+            >
+              Tentar novamente
+            </button>
+          }
+        />
       )}
 
       {!isLoading && !isError && pagination.total === 0 && (
         <EmptyState
           title="Nenhum dinossauro encontrado"
-          description="Tente buscar por outro nome ou limpar os filtros selecionados."
+          description="Tente ajustar os filtros ou busca."
           action={
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="rounded-atlas-sm bg-brand px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-brand-light"
-            >
-              Limpar filtros
-            </button>
+            hasActiveFilters ? (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="rounded-atlas-sm bg-brand px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-brand-light"
+              >
+                Limpar filtros
+              </button>
+            ) : undefined
           }
         />
       )}
