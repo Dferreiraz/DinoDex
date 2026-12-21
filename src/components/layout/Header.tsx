@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import logo from '../../assets/branding/DinoDex.svg'
+import logo from '../../assets/branding/dinodex-mark.webp'
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-atlas-sm px-3 py-1.5 text-sm font-medium transition-colors ${

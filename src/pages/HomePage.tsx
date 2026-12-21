@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import logoExtended from '../assets/branding/dinodex-logoextended.svg'
+import logoExtended from '../assets/branding/dinodex-logoextended.webp'
 import Card from '../components/ui/Card'
 
 export default function HomePage() {

@@ -1,195 +1,174 @@
-# DinoDex — Enciclopédia Interativa de Dinossauros
+# DinoDex v2
 
 <p align="center">
-  <img src="./src/assets/branding/dinodex-logoextended.svg" alt="DinoDex Logo" width="420">
+  <img src="./src/assets/branding/dinodex-logoextended.webp" alt="DinoDex" width="420">
 </p>
 
 <p align="center">
-  Uma enciclopédia interativa que conecta o mundo pré-histórico à tecnologia, utilizando dados da minha própria API REST, DinoAtlasAPI.
+  <strong>Enciclopédia interativa de dinossauros</strong> — catálogo completo e scanner individual de espécies,
+  construídos em React + TypeScript sobre a DinoAtlas API.
 </p>
 
 <p align="center">
-  <a href="#-sobre-o-projeto">Sobre</a> •
+  <img src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white" alt="React 18">
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5">
+  <img src="https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white" alt="Vite 5">
+  <img src="https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 3">
+  <img src="https://img.shields.io/badge/Vitest-68%20passed-6E9F18?logo=vitest&logoColor=white" alt="68 testes unitários e de integração">
+  <img src="https://img.shields.io/badge/Playwright-12%20passed-2EAD33?logo=playwright&logoColor=white" alt="12 testes end-to-end">
+  <img src="https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel&logoColor=white" alt="Deploy na Vercel">
+  <img src="https://img.shields.io/badge/License-MIT-yellow" alt="Licença MIT">
+</p>
+
+<p align="center">
+  <a href="#-demonstração">Demonstração</a> •
   <a href="#-funcionalidades">Funcionalidades</a> •
-  <a href="#-estrutura-do-projeto">Estrutura</a> •
-  <a href="#-layout">Layout</a> •
-  <a href="#-tecnologias">Tecnologias</a> •
+  <a href="#-stack">Stack</a> •
+  <a href="#-como-rodar">Como rodar</a> •
   <a href="#-api">API</a> •
-  <a href="#-autor">Autor</a>
+  <a href="#-licença">Licença</a>
 </p>
 
 ---
 
-## 📄 Sobre o projeto
+## 📖 Sobre
 
-O **DinoDex** é uma enciclopédia interativa de dinossauros desenvolvida com HTML, Tailwind CSS e JavaScript, utilizando a **DinoAtlasAPI**, uma API REST própria criada para disponibilizar informações sobre diferentes espécies pré-históricas.
+O **DinoDex v2** é a reconstrução do meu projeto de enciclopédia de dinossauros: uma aplicação de consulta a uma API REST paleontológica própria, com duas experiências complementares:
 
-A aplicação foi desenvolvida com o objetivo de proporcionar duas experiências distintas de exploração, permitindo consultar informações paleontológicas por meio de interfaces que combinam organização, interatividade e identidade visual própria.
+- **DinoAtlas** — catálogo em grade com busca, filtros combinados, ordenação, paginação e modal de detalhes.
+- **DinoDex** — scanner individual com abas acessíveis (informações, dimensões, taxonomia e habitat), navegação circular e deep link por espécie.
 
-O projeto possui uma interface principal que apresenta os dois modos disponíveis:
+O acervo tem **100 dinossauros**, com imagens, taxonomia, dimensões, descrição, características, curiosidades e fontes fornecidas pela [DinoAtlas API](https://dinoatlasapi.onrender.com).
 
-- **DinoAtlas:** catálogo de dinossauros organizado em cards, com recursos de pesquisa e filtragem.
-- **DinoDex:** scanner interativo inspirado no conceito de uma Pokédex, permitindo explorar individualmente cada espécime e suas informações.
+## 📸 Demonstração
 
----
+| Home | DinoAtlas |
+|:---:|:---:|
+| ![Home](./docs/screenshots/home.png) | ![Catálogo](./docs/screenshots/atlas.png) |
 
-## ⚙️ Funcionalidades
+| DinoDex (scanner) | Modal de detalhes |
+|:---:|:---:|
+| ![Scanner](./docs/screenshots/dex.png) | ![Modal](./docs/screenshots/modal.png) |
 
-### 🦕 Menu Principal
+## ✨ Funcionalidades
 
-- [x] Apresentação da identidade visual DinoDex.
-- [x] Exibição de métricas sobre as espécies catalogadas.
-- [x] Navegação entre os dois modos de exploração.
-- [x] Acesso à documentação da DinoAtlasAPI.
+- **Catálogo (DinoAtlas)**
+  - 100 espécies em cards com imagem, nome, dieta e período.
+  - Busca acento-insensível por nome, nome científico, gênero e espécie.
+  - Filtros combináveis por dieta e período geológico.
+  - Ordenação por nome, comprimento, peso, altura e velocidade.
+  - Paginação no cliente (24 por página) com estado sincronizado na URL.
+  - Modal de detalhes com dimensões, taxonomia, habitat, status, características, curiosidades e fontes.
+- **Scanner (DinoDex)**
+  - Página dedicada por espécime (`/dex/:id`) com deep link.
+  - Abas acessíveis seguindo o WAI-ARIA Tabs Pattern (setas, Home/End, roving tabindex).
+  - Barras de escala para comprimento, altura, peso e velocidade.
+  - Navegação anterior/próximo circular e atalhos de teclado.
+  - Redirecionamento do deep link legado `/dex?dino=1` → `/dex/1`.
+- **Qualidade**
+  - Estados de loading (skeletons), erro com retry e vazio com CTA.
+  - Timeout de 10 s, retry com backoff e tratamento de 404.
+  - Testes unitários, de integração e end-to-end.
+  - Auditoria axe-core sem violações críticas/sérias.
 
-### 📚 DinoAtlas — Catálogo de Dinossauros
+## 🛠 Stack
 
-- [x] Listagem de dinossauros em cards.
-- [x] Pesquisa por nome, número de registro ou família.
-- [x] Filtros por alimentação:
-  - Carnívoro.
-  - Herbívoro.
-  - Onívoro.
-  - Piscívoro.
-- [x] Filtros por período geológico:
-  - Triássico.
-  - Jurássico.
-  - Cretáceo.
-- [x] Exibição de imagens e informações dos espécimes.
-- [x] Modal com detalhes do dinossauro selecionado.
-- [x] Acesso ao espécime no modo scanner.
+| Camada | Tecnologia |
+|---|---|
+| UI | React 18 |
+| Linguagem | TypeScript (strict) |
+| Build | Vite 5 |
+| Estilo | Tailwind CSS 3 |
+| Dados | TanStack Query 5 |
+| Estado do usuário | Zustand *(previsto para favoritos na v2.1)* |
+| Rotas | React Router 6 |
+| Testes | Vitest, Testing Library e MSW |
+| E2E / A11y | Playwright e axe-core |
+| Deploy | Vercel (`vercel.json`) |
 
-### 🔬 DinoDex — Scanner Interativo
+## 🚀 Como rodar
 
-- [x] Exibição individual dos dinossauros.
-- [x] Pesquisa por nome ou número de registro.
-- [x] Navegação entre espécimes com os controles Anterior e Próximo.
-- [x] Navegação por atalhos de teclado:
-  - `←` Dinossauro anterior.
-  - `→` Próximo dinossauro.
-  - `Esc` Fechar janela Sobre.
-- [x] Exibição de imagens, alimentação e período geológico.
-- [x] Abas de informações, estatísticas, taxonomia, anatomia e habitat.
-- [x] Indicadores visuais de dimensões e massa corporal.
-- [x] Informações sobre região, habitat e descoberta.
-- [x] Modal com informações sobre o projeto.
+Pré-requisitos: **Node.js 18+** e npm.
 
-### 🔗 Integração e desempenho
-
-- [x] Consumo de dados da DinoAtlasAPI.
-- [x] Suporte à paginação da API.
-- [x] Normalização dos dados recebidos.
-- [x] Armazenamento temporário dos dados com `sessionStorage`.
-- [x] Reutilização dos dados armazenados durante a sessão.
-- [x] Tratamento de falhas de comunicação e imagens indisponíveis.
-
----
-
-## 🎨 Layout
-
-O DinoDex possui uma identidade visual própria, inspirada em dispositivos de exploração paleontológica.
-
-A interface utiliza uma paleta de cores com tons de verde-floresta, elementos em laranja e detalhes em tons de osso e fóssil.
-
-### Menu Principal
-
-Apresentação do projeto e escolha entre os dois modos de exploração.
-
-### DinoAtlas
-
-Catálogo visual com pesquisa, filtros e cards interativos.
-
-### DinoDex
-
-Scanner interativo com navegação entre espécimes e diferentes categorias de informações.
-
----
-
-## 📁 Estrutura do projeto
-
-```text
-DinoDex/
-│
-├── index.html
-│
-└── src/
-    │
-    ├── assets/
-    │   └── branding/
-    │       ├── DinoDex.svg
-    │       ├── dinodex-fanart.svg
-    │       ├── dinodex-logo.svg
-    │       └── dinodex-logoextended.svg
-    │
-    ├── js/
-    │   ├── dinoatlas.js
-    │   ├── dinodex.js
-    │   ├── script.js
-    │   └── tailwind.config.js
-    │
-    └── pages/
-        ├── dinoatlas.html
-        └── dinodex.html
+```bash
+npm install
+npm run dev
 ```
 
-## 🛠 Tecnologias
+A aplicação sobe em `http://localhost:5173`.
 
-As seguintes tecnologias e ferramentas foram utilizadas no desenvolvimento:
+### Scripts
 
-### Front-End
+| Script | Descrição |
+|---|---|
+| `npm run dev` | Servidor de desenvolvimento (Vite) |
+| `npm run build` | Typecheck + build de produção |
+| `npm run preview` | Pré-visualiza o build |
+| `npm run test` | Testes unitários e de integração |
+| `npm run test:coverage` | Cobertura (threshold de 70% em `src/lib/`) |
+| `npm run test:e2e` | Testes end-to-end (Playwright) |
+| `npm run test:e2e:ui` | Playwright em modo UI |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript (`tsc --noEmit`) |
+| `npm run deploy` | Deploy de produção na Vercel |
 
-- [**HTML5**](https://developer.mozilla.org/pt-BR/docs/Web/HTML) — Estruturação das páginas.
-- [**Tailwind CSS**](https://tailwindcss.com/) — Estilização e construção das interfaces, utilizando CDN.
-- [**JavaScript**](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript) — Lógica da aplicação, manipulação do DOM e interatividade.
+## 🌐 Deploy
 
-### Integração
+O projeto está preparado para a **Vercel**: `vercel.json` configura o fallback de SPA (rewrites para `index.html`) e cache imutável para os assets com hash. O deploy é feito com:
 
-- [**DinoAtlasAPI**](https://dinoapi-swg8.onrender.com/docs) — API REST própria responsável pelo fornecimento dos dados paleontológicos.
-- **Fetch API** — Comunicação HTTP e consumo dos dados.
-- **SessionStorage** — Armazenamento temporário dos dados durante a sessão.
+```bash
+npm run deploy
+```
 
-### Tipografia
-
-- [Fraunces](https://fonts.google.com/specimen/Fraunces)
-- [Inter](https://fonts.google.com/specimen/Inter)
-- [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono)
-
----
+> A URL pública será adicionada aqui após a autorização do deploy na conta Vercel.
 
 ## 🔌 API
 
-O DinoDex utiliza a **DinoAtlasAPI**, uma API REST própria desenvolvida para disponibilizar informações sobre dinossauros.
+O frontend consome a **DinoAtlas API** (Node.js + Express, dados em JSON):
 
-A comunicação acontece por meio de requisições HTTP utilizando a Fetch API do JavaScript.
+- Documentação: https://dinoatlasapi.onrender.com
+- Repositório: https://github.com/Dferreiraz/DinoAtlasAPI
+- Endpoint principal: `GET /api/dinosaurs?page=1&limit=100`
 
-### Endpoint utilizado
+O contrato completo está documentado em [`docs/api-contract.md`](./docs/api-contract.md).
 
-| Método | Endpoint                | Descrição                                       |
-| :----: | ----------------------- | ----------------------------------------------- |
-|   GET  | `/api/dinosaurs`        | Consulta os dinossauros cadastrados.            |
-|   GET  | `/api/dinosaurs?page=2` | Consulta os registros de uma página específica. |
+## 📁 Estrutura
 
-**Documentação:** [DinoAtlasAPI — API Docs](https://dinoapi-swg8.onrender.com/docs)
+```text
+src/
+├── assets/branding/     # logo, marca, fanart (WebP) e favicon
+├── components/
+│   ├── dino/            # DinoCard, DinoModal, DinoImage, abas e barras
+│   ├── layout/          # Header, Footer, AppLayout
+│   └── ui/              # Badge, Card, Modal, Tabs, Skeleton, EmptyState...
+├── hooks/               # useDinoCatalog, useFilters
+├── lib/                 # api, queries, lookups, filters, types, utils
+├── pages/               # Home, Atlas, Dex, NotFound
+├── App.tsx
+└── main.tsx
+```
 
-**Repositório:** [DinoAtlasAPI no GitHub](https://github.com/Dferreiraz/DinoAtlasAPI)
+## 🧪 Qualidade
 
----
+```bash
+npm run test          # 68 testes
+npm run test:e2e      # 12 testes
+npm run typecheck     # 0 erros
+npm run lint          # 0 warnings
+npm run build         # bundle JS ~77 kB gzip
+```
 
-## 🦸 Autor
+- Cobertura de `src/lib/`: **98,77%** de linhas.
+- Bundle JS: **~77,5 kB gzip** (alvo: <200 kB).
+- axe-core: **0 violações critical/serious** em Home, Atlas e Dex.
 
-<a href="https://github.com/Dferreiraz">
-  <strong>Davi Ferreira</strong>
-</a>
+## 👤 Autor
 
-Desenvolvedor Front-End.
+**Davi Ferreira**
 
 - GitHub: [@Dferreiraz](https://github.com/Dferreiraz)
 - LinkedIn: [Davi Ferreira](https://www.linkedin.com/in/davirobertoferreira/)
 
----
+## 📄 Licença
 
-<p align="center">
-  Desenvolvido por <strong>Davi Ferreira</strong> 👋🏽
-  <br>
-  <a href="https://github.com/Dferreiraz">Entre em contato!</a>
-</p>
+Distribuído sob a licença **MIT**. Veja [`LICENSE`](./LICENSE).
