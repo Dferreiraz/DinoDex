@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { http, HttpResponse } from 'msw'
+import { describe, expect, it, vi } from 'vitest'
 import { ApiRequestError, getDinosaur, getDinosaurs, getDiets } from '../../src/lib/api'
+import { server } from '../mocks/server'
 
 describe('api client', () => {
   it('getDinosaurs retorna a lista tipada', async () => {
@@ -30,5 +32,53 @@ describe('api client', () => {
       status: 404,
     })
     await expect(getDinosaur(999)).rejects.toBeInstanceOf(ApiRequestError)
+  })
+
+  it('propaga a mensagem da API em erro 500', async () => {
+    server.use(
+      http.get('*/api/dinosaurs', () =>
+        HttpResponse.json(
+          { success: false, message: 'Erro interno do servidor' },
+          { status: 500 }
+        )
+      )
+    )
+
+    await expect(getDinosaurs()).rejects.toMatchObject({
+      name: 'ApiRequestError',
+      message: 'Erro interno do servidor',
+      status: 500,
+    })
+  })
+
+  it('aborta a requisição após 10s de timeout', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_input: RequestInfo | URL, init?: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => {
+              reject(new DOMException('Aborted', 'AbortError'))
+            })
+          })
+      )
+    )
+
+    try {
+      const outcome = getDinosaurs().then(
+        () => null,
+        (error: unknown) => error
+      )
+
+      await vi.advanceTimersByTimeAsync(10_000)
+      const error = await outcome
+
+      expect(error).toMatchObject({ name: 'ApiRequestError', status: 408 })
+      expect((error as Error).message).toContain('tempo limite')
+    } finally {
+      vi.useRealTimers()
+      vi.unstubAllGlobals()
+    }
   })
 })

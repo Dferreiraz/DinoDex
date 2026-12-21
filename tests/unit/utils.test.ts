@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { debounce, formatMeasurement, formatNumber, normalizeText } from '../../src/lib/utils'
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 describe('normalizeText', () => {
   it('converte para minúsculas e remove espaços nas pontas', () => {
@@ -35,7 +39,8 @@ describe('formatMeasurement', () => {
 })
 
 describe('debounce', () => {
-  it('executa apenas a última chamada após o atraso', async () => {
+  it('executa apenas a última chamada após o atraso', () => {
+    vi.useFakeTimers()
     const calls: string[] = []
     const fn = debounce((value: string) => calls.push(value), 20)
 
@@ -44,7 +49,9 @@ describe('debounce', () => {
     fn('c')
 
     expect(calls).toEqual([])
-    await new Promise((resolve) => setTimeout(resolve, 40))
+    vi.advanceTimersByTime(19)
+    expect(calls).toEqual([])
+    vi.advanceTimersByTime(1)
     expect(calls).toEqual(['c'])
   })
 })

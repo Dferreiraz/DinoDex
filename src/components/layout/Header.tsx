@@ -14,6 +14,9 @@ export default function Header() {
           <img
             src={logo}
             alt="Logo DinoDex"
+            width={36}
+            height={36}
+            decoding="async"
             className="h-9 w-9 rounded-atlas-sm border border-ink-border object-cover"
           />
           <span className="font-display text-xl font-semibold tracking-tight">

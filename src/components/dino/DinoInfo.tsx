@@ -16,16 +16,16 @@ export default function DinoInfo({ dinosaur }: { dinosaur: EnrichedDinosaur }) {
       </div>
 
       <section>
-        <h3 className="mb-1.5 font-display text-sm font-semibold uppercase tracking-wide text-brand">
+        <h2 className="mb-1.5 font-display text-sm font-semibold uppercase tracking-wide text-brand">
           Descrição
-        </h3>
+        </h2>
         <p className="text-paper-soft">{dinosaur.description}</p>
       </section>
 
       <section>
-        <h3 className="mb-1.5 font-display text-sm font-semibold uppercase tracking-wide text-brand">
+        <h2 className="mb-1.5 font-display text-sm font-semibold uppercase tracking-wide text-brand">
           Características
-        </h3>
+        </h2>
         <ul className="list-inside list-disc text-paper-soft">
           {dinosaur.characteristics.map((item) => (
             <li key={item}>{item}</li>
@@ -34,9 +34,9 @@ export default function DinoInfo({ dinosaur }: { dinosaur: EnrichedDinosaur }) {
       </section>
 
       <section>
-        <h3 className="mb-1.5 font-display text-sm font-semibold uppercase tracking-wide text-brand">
+        <h2 className="mb-1.5 font-display text-sm font-semibold uppercase tracking-wide text-brand">
           Curiosidades
-        </h3>
+        </h2>
         <ul className="list-inside list-disc text-paper-soft">
           {dinosaur.curiosities.map((item) => (
             <li key={item}>{item}</li>

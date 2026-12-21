@@ -1,5 +1,15 @@
 import { http, HttpResponse } from 'msw'
-import type { Clade, Diet, Dinosaur, Family, Habitat, Period } from '../../src/lib/types'
+import type {
+  Clade,
+  Classification,
+  Continent,
+  Diet,
+  Dinosaur,
+  Epoch,
+  Family,
+  Habitat,
+  Period,
+} from '../../src/lib/types'
 
 const image = (file: string) => `https://res.cloudinary.com/ckntndjo/image/upload/${file}`
 
@@ -154,6 +164,21 @@ export const mockHabitats: Habitat[] = [
   { id: 2, name: 'Florestas Abertas', description: 'Ambientes com vegetação dispersa.' },
 ]
 
+export const mockEpochs: Epoch[] = [
+  { id: 1, name: 'Cretáceo Superior', periodId: 3, description: 'Época final dos dinossauros.' },
+  { id: 2, name: 'Jurássico Superior', periodId: 2, description: 'Apogeu dos saurópodes.' },
+]
+
+export const mockClassifications: Classification[] = [
+  { id: 1, name: 'Theropoda', description: 'Dinossauros bípedes, a maioria carnívoros.' },
+  { id: 2, name: 'Sauropodomorpha', description: 'Pescoço e cauda longos.' },
+]
+
+export const mockContinents: Continent[] = [
+  { id: 1, name: 'América do Norte', code: 'NA', description: 'Lar de ícones como T. rex.' },
+  { id: 2, name: 'América do Sul', code: 'SA', description: 'Grandes saurópodes.' },
+]
+
 const list = <T>(data: T[]) =>
   HttpResponse.json({
     success: true,
@@ -192,4 +217,7 @@ export const handlers = [
   http.get('*/api/families', () => list(mockFamilies)),
   http.get('*/api/clades', () => list(mockClades)),
   http.get('*/api/habitats', () => list(mockHabitats)),
+  http.get('*/api/epochs', () => list(mockEpochs)),
+  http.get('*/api/classifications', () => list(mockClassifications)),
+  http.get('*/api/continents', () => list(mockContinents)),
 ]

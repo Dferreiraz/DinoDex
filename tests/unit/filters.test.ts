@@ -52,6 +52,18 @@ describe('filterDinosaurs', () => {
   it('retorna a lista inteira sem filtros', () => {
     expect(filterDinosaurs(dinos, baseFilters)).toHaveLength(dinos.length)
   })
+
+  it('trata busca vazia ou composta só por espaços como "sem filtro"', () => {
+    expect(filterDinosaurs(dinos, { ...baseFilters, search: '' })).toHaveLength(dinos.length)
+    expect(filterDinosaurs(dinos, { ...baseFilters, search: '   ' })).toHaveLength(dinos.length)
+  })
+
+  it('é case-insensitive com acentos mistos', () => {
+    const accented = enrichDinosaur({ ...mockDinosaurs[0], name: 'Tyrannosaurus Ácido' }, maps)
+
+    expect(filterDinosaurs([accented], { ...baseFilters, search: 'ÁCIDO' })).toHaveLength(1)
+    expect(filterDinosaurs([accented], { ...baseFilters, search: 'acido' })).toHaveLength(1)
+  })
 })
 
 describe('sortDinosaurs', () => {
@@ -73,6 +85,13 @@ describe('sortDinosaurs', () => {
     sortDinosaurs(dinos, 'weight', 'desc')
     expect(dinos.map((d) => d.id)).toEqual(original)
   })
+
+  it('ordena por peso desc e velocidade asc', () => {
+    expect(sortDinosaurs(dinos, 'weight', 'desc').map((d) => d.weight)).toEqual([8400, 6000, 15])
+    expect(sortDinosaurs(dinos, 'estimatedSpeed', 'asc').map((d) => d.estimatedSpeed)).toEqual([
+      20, 27, 40,
+    ])
+  })
 })
 
 describe('paginate', () => {
@@ -86,5 +105,12 @@ describe('paginate', () => {
   it('clampa páginas fora do intervalo', () => {
     expect(paginate(dinos, 99, 2).page).toBe(2)
     expect(paginate(dinos, 0, 2).page).toBe(1)
+  })
+
+  it('lida com lista vazia', () => {
+    const result = paginate([], 1, 24)
+    expect(result.items).toEqual([])
+    expect(result.totalPages).toBe(1)
+    expect(result.total).toBe(0)
   })
 })

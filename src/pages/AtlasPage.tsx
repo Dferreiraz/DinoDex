@@ -70,10 +70,11 @@ export default function AtlasPage() {
 
       {isLoading && (
         <div
-          aria-label="Carregando dinossauros"
+          role="status"
           aria-busy="true"
           className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
+          <span className="sr-only">Carregando dinossauros…</span>
           {Array.from({ length: 8 }, (_, index) => (
             <div key={index} className="rounded-atlas border border-ink-border bg-ink-card p-4">
               <div className="flex justify-between">

@@ -24,8 +24,14 @@ export default function DinoImage({ dinosaur }: { dinosaur: EnrichedDinosaur }) 
           <img
             src={src}
             alt={dinosaur.name}
-            width={640}
-            height={480}
+            width={800}
+            height={600}
+            loading="lazy"
+            decoding="async"
+            ref={(element) => {
+              // React 18 não conhece a prop fetchPriority; o atributo é aplicado no DOM.
+              element?.setAttribute('fetchpriority', 'high')
+            }}
             className={`h-full w-full object-cover transition-opacity duration-300 ${
               loaded ? 'opacity-100' : 'opacity-0'
             }`}

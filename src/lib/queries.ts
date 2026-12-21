@@ -2,9 +2,12 @@ import { queryOptions } from '@tanstack/react-query'
 import {
   ApiRequestError,
   getClades,
+  getClassifications,
+  getContinents,
   getDiets,
   getDinosaur,
   getDinosaurs,
+  getEpochs,
   getFamilies,
   getHabitats,
   getPeriods,
@@ -65,5 +68,26 @@ export const habitatsQueryOptions = () =>
   queryOptions({
     queryKey: ['habitats'],
     queryFn: getHabitats,
+    staleTime: TEN_MINUTES,
+  })
+
+export const epochsQueryOptions = () =>
+  queryOptions({
+    queryKey: ['epochs'],
+    queryFn: getEpochs,
+    staleTime: TEN_MINUTES,
+  })
+
+export const classificationsQueryOptions = () =>
+  queryOptions({
+    queryKey: ['classifications'],
+    queryFn: getClassifications,
+    staleTime: TEN_MINUTES,
+  })
+
+export const continentsQueryOptions = () =>
+  queryOptions({
+    queryKey: ['continents'],
+    queryFn: getContinents,
     staleTime: TEN_MINUTES,
   })

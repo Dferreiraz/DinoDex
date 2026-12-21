@@ -1,8 +1,11 @@
 import type {
   ApiError,
   Clade,
+  Classification,
+  Continent,
   Diet,
   Dinosaur,
+  Epoch,
   Family,
   Habitat,
   ItemResponse,
@@ -129,3 +132,10 @@ export const getFamilies = () => request<ListResponse<Family>>('/api/families')
 export const getClades = () => request<ListResponse<Clade>>('/api/clades')
 
 export const getHabitats = () => request<ListResponse<Habitat>>('/api/habitats')
+
+export const getEpochs = () => request<ListResponse<Epoch>>('/api/epochs')
+
+export const getClassifications = () =>
+  request<ListResponse<Classification>>('/api/classifications')
+
+export const getContinents = () => request<ListResponse<Continent>>('/api/continents')

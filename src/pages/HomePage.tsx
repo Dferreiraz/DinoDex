@@ -13,6 +13,7 @@ export default function HomePage() {
           alt="DinoDex"
           width={420}
           height={140}
+          decoding="async"
           className="h-auto w-full max-w-md"
         />
         <h1 className="mt-6 font-display text-5xl font-semibold tracking-tight text-brand">
@@ -28,7 +29,6 @@ export default function HomePage() {
       <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
         <Card
           role="link"
-          aria-label="Abrir DinoAtlas: explore o catálogo completo"
           onClick={() => navigate('/atlas')}
           className="group p-6 transition-transform hover:scale-105 hover:border-brand focus-visible:scale-105"
         >
@@ -39,13 +39,12 @@ export default function HomePage() {
             aria-hidden="true"
             className="mt-6 inline-flex text-sm font-bold text-paper transition-colors group-hover:text-brand"
           >
-            Abrir Atlas →
+            Abrir DinoAtlas →
           </span>
         </Card>
 
         <Card
           role="link"
-          aria-label="Abrir DinoDex: scanner individual com detalhes"
           onClick={() => navigate('/dex')}
           className="group p-6 transition-transform hover:scale-105 hover:border-brand focus-visible:scale-105"
         >
@@ -56,7 +55,7 @@ export default function HomePage() {
             aria-hidden="true"
             className="mt-6 inline-flex text-sm font-bold text-paper transition-colors group-hover:text-brand"
           >
-            Abrir Scanner →
+            Abrir DinoDex →
           </span>
         </Card>
       </div>

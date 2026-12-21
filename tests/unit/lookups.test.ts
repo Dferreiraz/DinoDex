@@ -6,8 +6,11 @@ import {
 } from '../../src/lib/lookups'
 import {
   mockClades,
+  mockClassifications,
+  mockContinents,
   mockDiets,
   mockDinosaurs,
+  mockEpochs,
   mockFamilies,
   mockHabitats,
   mockPeriods,
@@ -58,6 +61,46 @@ describe('enrichDinosaur', () => {
 
     expect(enriched.diet).toBeNull()
     expect(enriched.period).not.toBeNull()
+  })
+
+  it('retorna null quando os mapas estão vazios', () => {
+    const emptyMaps = buildLookupMaps([], [], [], [], [])
+    const enriched = enrichDinosaur(mockDinosaurs[0], emptyMaps)
+
+    expect(enriched.diet).toBeNull()
+    expect(enriched.period).toBeNull()
+    expect(enriched.family).toBeNull()
+    expect(enriched.clade).toBeNull()
+    expect(enriched.habitat).toBeNull()
+    expect(enriched.epoch).toBeNull()
+    expect(enriched.classification).toBeNull()
+    expect(enriched.continent).toBeNull()
+  })
+
+  it('resolve apenas os mapas preenchidos', () => {
+    const partialMaps = buildLookupMaps([mockDiets[0]], [], [], [], [])
+    const enriched = enrichDinosaur(mockDinosaurs[0], partialMaps)
+
+    expect(enriched.diet?.name).toBe('Carnívoro')
+    expect(enriched.period).toBeNull()
+  })
+
+  it('resolve época, classificação e continente quando fornecidos', () => {
+    const fullMaps = buildLookupMaps(
+      mockDiets,
+      mockPeriods,
+      mockFamilies,
+      mockClades,
+      mockHabitats,
+      mockEpochs,
+      mockClassifications,
+      mockContinents
+    )
+    const enriched = enrichDinosaur(mockDinosaurs[0], fullMaps)
+
+    expect(enriched.epoch?.name).toBe('Cretáceo Superior')
+    expect(enriched.classification?.name).toBe('Theropoda')
+    expect(enriched.continent?.name).toBe('América do Norte')
   })
 })
 

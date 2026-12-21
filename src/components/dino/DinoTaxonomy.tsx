@@ -29,8 +29,10 @@ export default function DinoTaxonomy({ dinosaur }: { dinosaur: EnrichedDinosaur 
           `#${dinosaur.periodId}`
         )}
       </Row>
-      <Row label="Época">#{dinosaur.epochId}</Row>
-      <Row label="Classificação">#{dinosaur.classificationId}</Row>
+      <Row label="Época">{dinosaur.epoch?.name ?? `#${dinosaur.epochId}`}</Row>
+      <Row label="Classificação">
+        {dinosaur.classification?.name ?? `#${dinosaur.classificationId}`}
+      </Row>
     </dl>
   )
 }

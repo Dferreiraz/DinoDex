@@ -98,6 +98,26 @@ export interface Period {
   description: string
 }
 
+export interface Epoch {
+  id: number
+  name: string
+  periodId: number
+  description: string
+}
+
+export interface Classification {
+  id: number
+  name: string
+  description: string
+}
+
+export interface Continent {
+  id: number
+  name: string
+  code: string
+  description: string
+}
+
 // ---- ViewModel enriquecido ----
 export interface EnrichedDinosaur extends Dinosaur {
   diet: Diet | null
@@ -105,4 +125,7 @@ export interface EnrichedDinosaur extends Dinosaur {
   family: Family | null
   clade: Clade | null
   habitat: Habitat | null
+  epoch: Epoch | null
+  classification: Classification | null
+  continent: Continent | null
 }

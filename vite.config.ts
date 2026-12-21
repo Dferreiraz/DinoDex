@@ -5,11 +5,21 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   plugins: [react()],
   test: {
-    // D2 testa apenas lógica pura e o client HTTP. Testes de UI podem optar por
-    // jsdom com o docblock `// @vitest-environment jsdom`.
+    // Testes de lógica pura usam Node; testes de UI optam por jsdom via docblock.
     environment: 'node',
     setupFiles: ['./tests/setup.ts'],
     include: ['tests/**/*.test.{ts,tsx}'],
     css: false,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html'],
+      include: ['src/lib/**/*.{ts,tsx}'],
+      thresholds: {
+        statements: 70,
+        branches: 70,
+        functions: 70,
+        lines: 70,
+      },
+    },
   },
 })
