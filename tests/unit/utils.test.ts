@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest'
+import { debounce, formatMeasurement, formatNumber, normalizeText } from '../../src/lib/utils'
+
+describe('normalizeText', () => {
+  it('converte para minúsculas e remove espaços nas pontas', () => {
+    expect(normalizeText('Tyrannosaurus')).toBe('tyrannosaurus')
+    expect(normalizeText('Velociraptor')).toBe('velociraptor')
+    expect(normalizeText('  DinoDex  ')).toBe('dinodex')
+  })
+
+  it('remove acentos', () => {
+    expect(normalizeText('Cretáceo')).toBe('cretaceo')
+    expect(normalizeText('Carnívoro')).toBe('carnivoro')
+    expect(normalizeText('Jurássico')).toBe('jurassico')
+  })
+})
+
+describe('formatNumber', () => {
+  it('formata com separador de milhar pt-BR', () => {
+    expect(formatNumber(1000)).toBe('1.000')
+    expect(formatNumber(8400)).toBe('8.400')
+    expect(formatNumber(42)).toBe('42')
+  })
+})
+
+describe('formatMeasurement', () => {
+  it('formata valores com unidade', () => {
+    expect(formatMeasurement(12.3, 'm')).toBe('12,3 m')
+    expect(formatMeasurement(8400, 'kg')).toBe('8.400 kg')
+  })
+
+  it('retorna placeholder para valores inválidos', () => {
+    expect(formatMeasurement(Number.NaN, 'm')).toBe('--')
+  })
+})
+
+describe('debounce', () => {
+  it('executa apenas a última chamada após o atraso', async () => {
+    const calls: string[] = []
+    const fn = debounce((value: string) => calls.push(value), 20)
+
+    fn('a')
+    fn('b')
+    fn('c')
+
+    expect(calls).toEqual([])
+    await new Promise((resolve) => setTimeout(resolve, 40))
+    expect(calls).toEqual(['c'])
+  })
+})

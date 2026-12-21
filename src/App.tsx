@@ -12,6 +12,7 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="atlas" element={<AtlasPage />} />
         <Route path="dex" element={<DexPage />} />
+        <Route path="dex/:id" element={<DexPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

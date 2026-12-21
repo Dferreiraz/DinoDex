@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest'
+import { filterDinosaurs, paginate, sortDinosaurs } from '../../src/lib/filters'
+import { buildLookupMaps, enrichDinosaur, enrichDinosaurs } from '../../src/lib/lookups'
+import {
+  mockClades,
+  mockDiets,
+  mockDinosaurs,
+  mockFamilies,
+  mockHabitats,
+  mockPeriods,
+} from '../mocks/handlers'
+
+const maps = buildLookupMaps(mockDiets, mockPeriods, mockFamilies, mockClades, mockHabitats)
+const dinos = enrichDinosaurs(mockDinosaurs, maps)
+
+const baseFilters = { search: '', dietId: null, periodId: null }
+
+describe('filterDinosaurs', () => {
+  it('busca por nome sem diferenciar maiúsculas', () => {
+    expect(filterDinosaurs(dinos, { ...baseFilters, search: 'TRICER' }).map((d) => d.id)).toEqual([
+      2,
+    ])
+  })
+
+  it('busca por nome científico e espécie', () => {
+    expect(filterDinosaurs(dinos, { ...baseFilters, search: 'horridus' }).map((d) => d.id)).toEqual([
+      2,
+    ])
+    expect(filterDinosaurs(dinos, { ...baseFilters, search: 'rex' }).map((d) => d.id)).toEqual([1])
+  })
+
+  it('busca é acento-insensível', () => {
+    const accented = enrichDinosaur({ ...mockDinosaurs[0], name: 'Tyrannosaurus Ácido' }, maps)
+    expect(filterDinosaurs([accented], { ...baseFilters, search: 'acido' })).toHaveLength(1)
+  })
+
+  it('filtra por dieta', () => {
+    const result = filterDinosaurs(dinos, { ...baseFilters, dietId: 1 })
+    expect(result.map((d) => d.name)).toEqual(['Tyrannosaurus Rex', 'Velociraptor'])
+  })
+
+  it('filtra por período', () => {
+    const result = filterDinosaurs(dinos, { ...baseFilters, periodId: 2 })
+    expect(result.map((d) => d.name)).toEqual(['Velociraptor'])
+  })
+
+  it('combina dieta e período com AND', () => {
+    const result = filterDinosaurs(dinos, { ...baseFilters, dietId: 1, periodId: 3 })
+    expect(result.map((d) => d.name)).toEqual(['Tyrannosaurus Rex'])
+  })
+
+  it('retorna a lista inteira sem filtros', () => {
+    expect(filterDinosaurs(dinos, baseFilters)).toHaveLength(dinos.length)
+  })
+})
+
+describe('sortDinosaurs', () => {
+  it('ordena por nome asc/desc', () => {
+    expect(sortDinosaurs(dinos, 'name', 'asc').map((d) => d.name)).toEqual([
+      'Triceratops',
+      'Tyrannosaurus Rex',
+      'Velociraptor',
+    ])
+    expect(sortDinosaurs(dinos, 'name', 'desc')[0].name).toBe('Velociraptor')
+  })
+
+  it('ordena por comprimento crescente', () => {
+    expect(sortDinosaurs(dinos, 'length', 'asc').map((d) => d.length)).toEqual([2, 9, 12.3])
+  })
+
+  it('não muta o array original', () => {
+    const original = dinos.map((d) => d.id)
+    sortDinosaurs(dinos, 'weight', 'desc')
+    expect(dinos.map((d) => d.id)).toEqual(original)
+  })
+})
+
+describe('paginate', () => {
+  it('fatia os itens por página', () => {
+    const result = paginate(dinos, 1, 2)
+    expect(result.items).toHaveLength(2)
+    expect(result.total).toBe(3)
+    expect(result.totalPages).toBe(2)
+  })
+
+  it('clampa páginas fora do intervalo', () => {
+    expect(paginate(dinos, 99, 2).page).toBe(2)
+    expect(paginate(dinos, 0, 2).page).toBe(1)
+  })
+})
