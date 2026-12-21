@@ -12,7 +12,7 @@ export default function HomePage() {
           src={logoExtended}
           alt="DinoDex"
           width={420}
-          height={140}
+          height={174}
           decoding="async"
           className="h-auto w-full max-w-md"
         />
