@@ -31,19 +31,6 @@ let allDinosaurs = []
 let activeFilter = 'todos'
 let searchTerm = ''
 
-const extractText = (field, fallback = '') => {
-    if (!field) return fallback
-    if (Array.isArray(field)) return field.map((item) => extractText(item)).filter(Boolean).join(', ') || fallback
-    if (typeof field === 'object') return field.name || field.nome || field.label || field.title || fallback
-    return String(field)
-}
-
-const formatMeasurement = (value, unit) => {
-    if (value === null || value === undefined || value === '') return '--'
-    const text = String(value).trim()
-    return /[a-zA-Z]/.test(text) ? text : `${text} ${unit}`
-}
-
 const normalizeDino = (raw, index) => {
     const number = Number(raw.id ?? raw.number ?? raw.numero ?? index + 1)
     const name = extractText(raw.name || raw.nome, `Espécime ${number}`)
