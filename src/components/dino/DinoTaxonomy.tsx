@@ -4,9 +4,9 @@ import Badge from '../ui/Badge'
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-ink-border py-2 last:border-b-0">
-      <dt className="font-mono text-[11px] uppercase text-paper-soft">{label}</dt>
-      <dd className="text-right font-medium text-brand">{children}</dd>
+    <div className="flex items-center justify-between gap-3 border-b border-ink/15 py-2 last:border-b-0">
+      <dt className="font-mono text-[11px] uppercase text-ink/70">{label}</dt>
+      <dd className="text-right font-medium text-moss">{children}</dd>
     </div>
   )
 }

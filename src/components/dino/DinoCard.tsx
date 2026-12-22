@@ -1,4 +1,5 @@
 import type { EnrichedDinosaur } from '../../lib/types'
+import { getUncroppedImageUrl } from '../../lib/utils'
 import Badge from '../ui/Badge'
 import Card from '../ui/Card'
 
@@ -19,15 +20,15 @@ export default function DinoCard({ dinosaur, onClick }: DinoCardProps) {
         <span>{dinosaur.period?.name ?? 'Período desconhecido'}</span>
       </div>
 
-      <div className="my-3 flex h-40 items-center justify-center overflow-hidden rounded-atlas-sm bg-ink-alt">
+      <div className="my-3 flex h-40 items-center justify-center overflow-hidden rounded-atlas-sm bg-ink-alt p-2">
         <img
-          src={dinosaur.thumbnail}
+          src={getUncroppedImageUrl(dinosaur.thumbnail || dinosaur.imagem)}
           alt={dinosaur.name}
           loading="lazy"
           decoding="async"
           width={400}
           height={300}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
         />
       </div>
 

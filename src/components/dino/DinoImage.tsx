@@ -15,7 +15,7 @@ export default function DinoImage({ dinosaur }: { dinosaur: EnrichedDinosaur }) 
 
   return (
     <figure>
-      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-atlas border border-ink-border bg-ink-alt">
+      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-atlas border border-ink-border bg-ink-alt p-3">
         {!loaded && !failed && <Skeleton className="absolute inset-0 h-full w-full" />}
 
         {failed ? (
@@ -32,7 +32,7 @@ export default function DinoImage({ dinosaur }: { dinosaur: EnrichedDinosaur }) 
               // React 18 não conhece a prop fetchPriority; o atributo é aplicado no DOM.
               element?.setAttribute('fetchpriority', 'high')
             }}
-            className={`h-full w-full object-cover transition-opacity duration-300 ${
+            className={`max-h-full max-w-full object-contain transition-opacity duration-300 ${
               loaded ? 'opacity-100' : 'opacity-0'
             }`}
             onLoad={() => setLoaded(true)}
@@ -47,7 +47,7 @@ export default function DinoImage({ dinosaur }: { dinosaur: EnrichedDinosaur }) 
           />
         )}
       </div>
-      <figcaption className="mt-2 font-mono text-[11px] text-paper-soft">
+      <figcaption className="mt-2 font-mono text-[11px] text-ink/70">
         Imagem: {dinosaur.imageAuthor} — {dinosaur.imageLicense}
       </figcaption>
     </figure>

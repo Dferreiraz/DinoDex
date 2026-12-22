@@ -27,7 +27,7 @@ export default function DinoModal({ dinosaur, onClose }: DinoModalProps) {
       {dinosaur && (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div>
-            <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-atlas-sm border border-ink-border bg-ink-alt">
+            <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-atlas-sm border border-ink-border bg-ink-alt p-3">
               <img
                 src={dinosaur.imagem}
                 alt={dinosaur.name}
@@ -35,7 +35,7 @@ export default function DinoModal({ dinosaur, onClose }: DinoModalProps) {
                 height={480}
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover"
+                className="max-h-full max-w-full object-contain"
               />
             </div>
 

@@ -90,4 +90,36 @@ describe('DexPage', () => {
     await user.click(screen.getByRole('tab', { name: 'Habitat' }))
     expect(screen.getByRole('tabpanel')).toHaveTextContent('Fontes')
   })
+
+  it('redireciona /dex (sem id) para /dex/1', async () => {
+    renderDex('/dex')
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Tyrannosaurus Rex' })
+    ).toBeInTheDocument()
+  })
+
+  it('busca rápida por número (#002) e por nome', async () => {
+    const user = userEvent.setup()
+    renderDex('/dex/1')
+
+    await screen.findByRole('heading', { level: 1, name: 'Tyrannosaurus Rex' })
+    const input = screen.getByLabelText('Buscar dinossauro por nome ou número')
+
+    await user.type(input, '#002')
+    await user.click(screen.getByRole('button', { name: 'Buscar' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Triceratops' })
+    ).toBeInTheDocument()
+
+    await user.clear(screen.getByLabelText('Buscar dinossauro por nome ou número'))
+    await user.type(
+      screen.getByLabelText('Buscar dinossauro por nome ou número'),
+      'velociraptor'
+    )
+    await user.click(screen.getByRole('button', { name: 'Buscar' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Velociraptor' })
+    ).toBeInTheDocument()
+  })
 })

@@ -14,8 +14,8 @@ export default function ScaleBar({ label, value, unit, max, color = 'bg-brand' }
   return (
     <div>
       <div className="flex items-center justify-between text-xs font-mono">
-        <span className="uppercase text-fossil">{label}</span>
-        <span className="font-bold text-paper">{formatMeasurement(value, unit)}</span>
+        <span className="uppercase text-moss">{label}</span>
+        <span className="font-bold text-ink">{formatMeasurement(value, unit)}</span>
       </div>
       <div
         role="progressbar"
@@ -23,7 +23,7 @@ export default function ScaleBar({ label, value, unit, max, color = 'bg-brand' }
         aria-valuenow={value}
         aria-valuemin={0}
         aria-valuemax={max}
-        className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-ink-alt"
+        className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-ink/10"
       >
         <div
           className={`h-full rounded-full transition-all duration-300 ${color}`}

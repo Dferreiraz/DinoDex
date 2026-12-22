@@ -10,9 +10,17 @@ interface TabsProps {
   tabs: TabItem[]
   defaultTab?: string
   ariaLabel?: string
+  className?: string
+  panelClassName?: string
 }
 
-export default function Tabs({ tabs, defaultTab, ariaLabel = 'Abas' }: TabsProps) {
+export default function Tabs({
+  tabs,
+  defaultTab,
+  ariaLabel = 'Abas',
+  className = '',
+  panelClassName = 'mt-4 rounded-atlas border border-ink-border bg-ink-card p-4 focus:outline-none sm:p-5',
+}: TabsProps) {
   const initialTab = tabs.some((tab) => tab.id === defaultTab) ? defaultTab : tabs[0]?.id
   const [activeId, setActiveId] = useState<string | undefined>(initialTab)
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({})
@@ -50,11 +58,11 @@ export default function Tabs({ tabs, defaultTab, ariaLabel = 'Abas' }: TabsProps
   }
 
   return (
-    <div>
+    <div className={className}>
       <div
         role="tablist"
         aria-label={ariaLabel}
-        className="flex flex-wrap gap-2 rounded-atlas border border-ink-border bg-ink-alt p-2"
+        className="grid grid-cols-2 gap-2 rounded-atlas border border-ink-border bg-ink-alt p-2"
       >
         {tabs.map((tab, index) => {
           const isActive = tab.id === activeId
@@ -93,7 +101,7 @@ export default function Tabs({ tabs, defaultTab, ariaLabel = 'Abas' }: TabsProps
           aria-labelledby={`tab-${tab.id}`}
           hidden={tab.id !== activeId}
           tabIndex={0}
-          className="mt-4 rounded-atlas border border-ink-border bg-ink-card p-4 focus:outline-none sm:p-5"
+          className={panelClassName}
         >
           {tab.content}
         </div>

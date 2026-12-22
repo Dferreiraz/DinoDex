@@ -14,6 +14,13 @@ export const formatMeasurement = (value: number, unit: 'm' | 'kg' | 'km/h'): str
   return `${formatted} ${unit}`
 }
 
+/**
+ * Cloudinary gera o thumbnail com `c_fill` (recorte). Trocar por `c_fit`
+ * mantém a imagem inteira dentro das dimensões pedidas.
+ */
+export const getUncroppedImageUrl = (url: string): string =>
+  url.includes('res.cloudinary.com') ? url.replace('c_fill', 'c_fit') : url
+
 export const debounce = <Args extends unknown[]>(
   fn: (...args: Args) => void,
   ms: number

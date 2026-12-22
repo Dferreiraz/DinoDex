@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { debounce, formatMeasurement, formatNumber, normalizeText } from '../../src/lib/utils'
+import {
+  debounce,
+  formatMeasurement,
+  formatNumber,
+  getUncroppedImageUrl,
+  normalizeText,
+} from '../../src/lib/utils'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -35,6 +41,22 @@ describe('formatMeasurement', () => {
 
   it('retorna placeholder para valores inválidos', () => {
     expect(formatMeasurement(Number.NaN, 'm')).toBe('--')
+  })
+})
+
+describe('getUncroppedImageUrl', () => {
+  it('troca c_fill por c_fit em URLs do Cloudinary', () => {
+    const url =
+      'https://res.cloudinary.com/demo/image/upload/c_fill,w_400,h_300,f_auto,q_auto/trex.jpg'
+
+    expect(getUncroppedImageUrl(url)).toBe(
+      'https://res.cloudinary.com/demo/image/upload/c_fit,w_400,h_300,f_auto,q_auto/trex.jpg'
+    )
+  })
+
+  it('mantém URLs de outras origens', () => {
+    const url = 'https://example.com/images/trex.jpg'
+    expect(getUncroppedImageUrl(url)).toBe(url)
   })
 })
 

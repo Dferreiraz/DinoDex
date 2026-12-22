@@ -6,11 +6,10 @@ test.beforeEach(async ({ page }) => {
   await mockApi(page)
 })
 
-async function audit(page: Page, path: string) {
-  await page.goto(path)
-
+async function getBlockingViolations(page: Page) {
   const results = await new AxeBuilder({ page }).analyze()
-  const blocking = results.violations
+
+  return results.violations
     .filter((violation) => violation.impact === 'critical' || violation.impact === 'serious')
     .map((violation) => ({
       id: violation.id,
@@ -22,8 +21,12 @@ async function audit(page: Page, path: string) {
         failure: node.failureSummary,
       })),
     }))
+}
 
-  expect(blocking).toEqual([])
+async function audit(page: Page, path: string) {
+  await page.goto(path)
+
+  expect(await getBlockingViolations(page)).toEqual([])
 }
 
 test('home sem violações críticas/serious', async ({ page }) => {
@@ -48,4 +51,19 @@ test('scanner sem violações críticas/serious', async ({ page }) => {
     timeout: 20_000,
   })
   await audit(page, '/dex/1')
+})
+
+test('todas as abas do scanner sem violações críticas/serious', async ({ page }) => {
+  await page.goto('/dex/1')
+  await expect(page.getByRole('tablist', { name: 'Informações do dinossauro' })).toBeVisible({
+    timeout: 20_000,
+  })
+
+  for (const label of ['Info', 'Dimensões', 'Taxonomia', 'Habitat']) {
+    await page.getByRole('tab', { name: label }).click()
+    await expect(page.getByRole('tabpanel', { name: label })).toBeVisible()
+    // Aguarda o transition-colors terminar antes de medir contraste.
+    await page.waitForTimeout(350)
+    expect(await getBlockingViolations(page)).toEqual([])
+  }
 })
