@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <strong>Enciclopédia interativa de dinossauros</strong> — catálogo completo e scanner individual de espécies,
-  construídos em React + TypeScript sobre a DinoAtlas API.
+  <strong>Enciclopédia interativa de dinossauros</strong> — catálogo completo, scanner individual,
+  coleção pessoal e comparador de espécies, construídos em React + TypeScript sobre a DinoAtlas API.
 </p>
 
 <p align="center">
@@ -14,8 +14,8 @@
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5">
   <img src="https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white" alt="Vite 5">
   <img src="https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 3">
-  <img src="https://img.shields.io/badge/Vitest-68%20passed-6E9F18?logo=vitest&logoColor=white" alt="68 testes unitários e de integração">
-  <img src="https://img.shields.io/badge/Playwright-12%20passed-2EAD33?logo=playwright&logoColor=white" alt="12 testes end-to-end">
+  <img src="https://img.shields.io/badge/Vitest-94%20passed-6E9F18?logo=vitest&logoColor=white" alt="94 testes unitários e de integração">
+  <img src="https://img.shields.io/badge/Playwright-21%20passed-2EAD33?logo=playwright&logoColor=white" alt="21 testes end-to-end">
   <img src="https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel&logoColor=white" alt="Deploy na Vercel">
   <img src="https://img.shields.io/badge/License-MIT-yellow" alt="Licença MIT">
 </p>
@@ -42,13 +42,21 @@ O acervo tem **100 dinossauros**, com imagens, taxonomia, dimensões, descriçã
 
 ## 📸 Demonstração
 
-| Home | DinoAtlas |
+| Home com faixa de ferramentas | Atlas com sidebar de favoritos |
 |:---:|:---:|
 | ![Home](./docs/screenshots/home.png) | ![Catálogo](./docs/screenshots/atlas.png) |
 
 | DinoDex (scanner) | Modal de detalhes |
 |:---:|:---:|
 | ![Scanner](./docs/screenshots/dex.png) | ![Modal](./docs/screenshots/modal.png) |
+
+| Card com coração ativo | Página Meus Favoritos |
+|:---:|:---:|
+| ![Card com favorito](./docs/screenshots/favorite-card.png) | ![Favoritos](./docs/screenshots/favorites.png) |
+
+| Comparador com 3 espécies |
+|:---:|
+| ![Comparador](./docs/screenshots/compare.png) |
 
 ## ✨ Funcionalidades
 
@@ -65,6 +73,10 @@ O acervo tem **100 dinossauros**, com imagens, taxonomia, dimensões, descriçã
   - Barras de escala para comprimento, altura, peso e velocidade.
   - Navegação anterior/próximo circular e atalhos de teclado.
   - Redirecionamento do deep link legado `/dex?dino=1` → `/dex/1`.
+- **Favoritos e Comparador (v2.1)**
+  - ♡ **Favoritos**: coleção pessoal persistida no `localStorage` (Zustand + `persist`), acessível pelo mini card na Home, pela sidebar flutuante no Atlas e no Dex e pela página dedicada `/favorites`, com estado vazio e remoção individual.
+  - ⚖ **Comparador**: selecione até 3 espécies e compare lado a lado nome, período, dieta, família, comprimento, altura, peso e velocidade, com destaque para o maior valor de cada métrica.
+  - 📚 **Sidebar flutuante**: painel colapsável de favoritos no Atlas (expandido por padrão, empurra o grid) e no Dex (colapsado, sobreposto ao visor), com drawer no mobile.
 - **Qualidade**
   - Estados de loading (skeletons), erro com retry e vazio com CTA.
   - Timeout de 10 s, retry com backoff e tratamento de 404.
@@ -80,7 +92,7 @@ O acervo tem **100 dinossauros**, com imagens, taxonomia, dimensões, descriçã
 | Build | Vite 5 |
 | Estilo | Tailwind CSS 3 |
 | Dados | TanStack Query 5 |
-| Estado do usuário | Zustand *(previsto para favoritos na v2.1)* |
+| Estado do usuário | Zustand 5 (favoritos com `persist`) |
 | Rotas | React Router 6 |
 | Testes | Vitest, Testing Library e MSW |
 | E2E / A11y | Playwright e axe-core |
@@ -143,7 +155,8 @@ src/
 │   └── ui/              # Badge, Card, Modal, Tabs, Skeleton, EmptyState...
 ├── hooks/               # useDinoCatalog, useFilters
 ├── lib/                 # api, queries, lookups, filters, types, utils
-├── pages/               # Home, Atlas, Dex, NotFound
+├── stores/              # favoritos (Zustand + persist)
+├── pages/               # Home, Atlas, Dex, Favorites, Compare, NotFound
 ├── App.tsx
 └── main.tsx
 ```
@@ -151,16 +164,17 @@ src/
 ## 🧪 Qualidade
 
 ```bash
-npm run test          # 68 testes
-npm run test:e2e      # 12 testes
+npm run test          # 94 testes
+npm run test:e2e      # 21 testes
 npm run typecheck     # 0 erros
 npm run lint          # 0 warnings
-npm run build         # bundle JS ~77 kB gzip
+npm run build         # bundle JS ~89 kB gzip
 ```
 
 - Cobertura de `src/lib/`: **98,77%** de linhas.
-- Bundle JS: **~77,5 kB gzip** (alvo: <200 kB).
-- axe-core: **0 violações critical/serious** em Home, Atlas e Dex.
+- Bundle JS: **88,73 kB gzip** (alvo: <200 kB).
+- axe-core: **0 violações critical/serious** em Home, Atlas e Dex (todas as abas, incluindo a sidebar de favoritos).
+- Estado persistido: **Zustand + localStorage** cobertos por testes unitários e de integração.
 
 ## 👤 Autor
 

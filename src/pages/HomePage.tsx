@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import logoExtended from '../assets/branding/dinodex-logoextended.webp'
 import Skeleton from '../components/ui/Skeleton'
 import { useDinoCatalog } from '../hooks/useDinoCatalog'
+import { useFavorites } from '../hooks/useFavorites'
 
 const MINI_CARDS = [
   { num: '#001', bar: 'bg-brand/85' },
@@ -12,6 +13,8 @@ const MINI_CARDS = [
 
 export default function HomePage() {
   const { dinosaurs, isLoading, isError } = useDinoCatalog()
+  const { favorites } = useFavorites()
+  const favoriteCount = favorites.length
 
   const metrics = [
     { label: 'Espécies', value: dinosaurs.length, color: 'text-brand' },
@@ -230,6 +233,66 @@ export default function HomePage() {
             </div>
           </article>
         </div>
+
+        <section aria-labelledby="tools-title" className="mt-8 border-t border-ink-border pt-6">
+          <h2
+            id="tools-title"
+            className="mb-3 font-mono text-xs uppercase tracking-widest text-fossil"
+          >
+            Ferramentas
+          </h2>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Link
+              to="/favorites"
+              className="group flex min-h-[44px] items-center gap-4 rounded-lg border border-ink-border bg-ink-card p-4 transition hover:-translate-y-0.5 hover:border-brand"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-atlas-sm bg-ink-alt text-lg text-brand"
+              >
+                ♡
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-paper">Favoritos</span>
+                <span className="block text-sm text-paper-soft">Sua coleção pessoal</span>
+              </span>
+              {favoriteCount > 0 && (
+                <span className="rounded-full bg-brand px-2 py-0.5 font-mono text-[10px] font-bold leading-none text-ink">
+                  {favoriteCount}
+                </span>
+              )}
+              <span
+                aria-hidden="true"
+                className="text-brand opacity-60 transition-opacity group-hover:opacity-100"
+              >
+                →
+              </span>
+            </Link>
+
+            <Link
+              to="/compare"
+              className="group flex min-h-[44px] items-center gap-4 rounded-lg border border-ink-border bg-ink-card p-4 transition hover:-translate-y-0.5 hover:border-brand"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-atlas-sm bg-ink-alt text-lg text-brand"
+              >
+                ⚖
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-paper">Comparador</span>
+                <span className="block text-sm text-paper-soft">Até 3 espécies lado a lado</span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="text-brand opacity-60 transition-opacity group-hover:opacity-100"
+              >
+                →
+              </span>
+            </Link>
+          </div>
+        </section>
       </section>
     </>
   )

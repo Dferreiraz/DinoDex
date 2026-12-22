@@ -1,12 +1,25 @@
+import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import logo from '../../assets/branding/dinodex-mark.webp'
 
+const NAV_ITEMS = [
+  { to: '/atlas', label: 'Atlas' },
+  { to: '/dex', label: 'Dex' },
+]
+
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-atlas-sm px-3 py-1.5 text-sm font-medium transition-colors ${
+  `inline-flex items-center rounded-atlas-sm px-3 py-1.5 text-sm font-medium transition-colors ${
+    isActive ? 'bg-brand text-ink' : 'text-paper-soft hover:bg-ink-card hover:text-paper'
+  }`
+
+const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `flex items-center justify-between rounded-atlas-sm px-3 py-2 text-sm font-medium transition-colors ${
     isActive ? 'bg-brand text-ink' : 'text-paper-soft hover:bg-ink-card hover:text-paper'
   }`
 
 export default function Header() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+
   return (
     <header className="sticky top-0 z-40 border-b border-ink-border bg-ink/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-4 px-4">
@@ -29,24 +42,76 @@ export default function Header() {
           </span>
         </div>
 
-        <nav aria-label="Navegação principal" className="flex items-center gap-1.5 sm:gap-2">
-          <NavLink to="/atlas" className={navLinkClass}>
-            Atlas
-          </NavLink>
-          <NavLink to="/dex" className={navLinkClass}>
-            Dex
-          </NavLink>
+        <nav aria-label="Navegação principal" className="hidden items-center gap-1.5 md:flex">
+          {NAV_ITEMS.map((item) => (
+            <NavLink key={item.to} to={item.to} className={navLinkClass}>
+              {item.label}
+            </NavLink>
+          ))}
           <a
             href="https://dinoatlasapi.onrender.com/docs"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-atlas-sm border border-ink-border bg-ink-card px-2.5 py-1.5 text-xs font-medium text-paper transition-colors hover:border-brand hover:text-brand sm:px-3 sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-atlas-sm border border-ink-border bg-ink-card px-3 py-1.5 text-sm font-medium text-paper transition-colors hover:border-brand hover:text-brand"
           >
             API Docs
             <span aria-hidden="true">↗</span>
           </a>
         </nav>
+
+        <button
+          type="button"
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-nav"
+          aria-label={isMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+          onClick={() => setIsMenuOpen((open) => !open)}
+          className="rounded-atlas-sm border border-ink-border bg-ink-card p-2 text-paper transition-colors hover:border-brand md:hidden"
+        >
+          <svg
+            aria-hidden="true"
+            className="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+          >
+            {isMenuOpen ? (
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            ) : (
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            )}
+          </svg>
+        </button>
       </div>
+
+      <nav
+        id="mobile-nav"
+        aria-label="Navegação mobile"
+        className={`${isMenuOpen ? 'block' : 'hidden'} border-t border-ink-border bg-ink md:hidden`}
+      >
+        <div className="mx-auto flex max-w-[1180px] flex-col gap-1 px-4 py-3">
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={mobileLinkClass}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              {item.label}
+            </NavLink>
+          ))}
+          <a
+            href="https://dinoatlasapi.onrender.com/docs"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setIsMenuOpen(false)}
+            className="flex items-center justify-between rounded-atlas-sm px-3 py-2 text-sm font-medium text-paper-soft transition-colors hover:bg-ink-card hover:text-paper"
+          >
+            API Docs
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </nav>
     </header>
   )
 }

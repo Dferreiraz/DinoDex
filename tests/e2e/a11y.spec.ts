@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { mockApi } from './fixtures/api'
+import { mockApi, seedFavorites } from './fixtures/api'
 
 test.beforeEach(async ({ page }) => {
   await mockApi(page)
@@ -38,6 +38,7 @@ test('home sem violações críticas/serious', async ({ page }) => {
 })
 
 test('atlas sem violações críticas/serious', async ({ page }) => {
+  await seedFavorites(page, [1, 2, 3])
   await page.goto('/atlas')
   await expect(page.getByRole('button', { name: /Ver detalhes de/ }).first()).toBeVisible({
     timeout: 20_000,
@@ -46,11 +47,16 @@ test('atlas sem violações críticas/serious', async ({ page }) => {
 })
 
 test('scanner sem violações críticas/serious', async ({ page }) => {
+  await seedFavorites(page, [1, 2, 3])
   await page.goto('/dex/1')
   await expect(page.getByRole('tablist', { name: 'Informações do dinossauro' })).toBeVisible({
     timeout: 20_000,
   })
-  await audit(page, '/dex/1')
+
+  await page.getByRole('button', { name: /Expandir favoritos/ }).click()
+  await expect(page.getByRole('button', { name: 'Recolher favoritos' })).toBeVisible()
+
+  expect(await getBlockingViolations(page)).toEqual([])
 })
 
 test('todas as abas do scanner sem violações críticas/serious', async ({ page }) => {

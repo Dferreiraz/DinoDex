@@ -5,13 +5,14 @@ interface ModalProps {
   isOpen: boolean
   onClose: () => void
   title: string
+  headerAction?: ReactNode
   children: ReactNode
 }
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-export default function Modal({ isOpen, onClose, title, children }: ModalProps) {
+export default function Modal({ isOpen, onClose, title, headerAction, children }: ModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
   const previouslyFocusedRef = useRef<HTMLElement | null>(null)
@@ -93,23 +94,26 @@ export default function Modal({ isOpen, onClose, title, children }: ModalProps) 
           <h2 id={titleId} className="font-display text-2xl font-semibold text-paper">
             {title}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar modal"
-            className="rounded-atlas-sm border border-ink-border bg-ink-alt p-1.5 text-paper-soft transition-colors hover:border-brand hover:text-paper"
-          >
-            <svg
-              aria-hidden="true"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
+          <div className="flex items-center gap-2">
+            {headerAction}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Fechar modal"
+              className="rounded-atlas-sm border border-ink-border bg-ink-alt p-1.5 text-paper-soft transition-colors hover:border-brand hover:text-paper"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+              <svg
+                aria-hidden="true"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
         </div>
         {children}
       </div>
