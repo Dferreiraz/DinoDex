@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' https://cdn.tailwindcss.com; connect-src 'self' https://dinoapi-swg8.onrender.com;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' https: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' https://cdn.tailwindcss.com; connect-src 'self' https://dinoatlasapi.onrender.com;" />
   <title>DinoDex — Enciclopédia Interativa da Era Mesozoica</title>
 
   <link rel="icon" type="image/svg+xml" href="./src/assets/branding/dinodex-logo.svg" />
@@ -40,7 +40,7 @@
         <a href="#modos" class="hover:text-dino-bone transition-colors focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-4 rounded-atlas-sm">
           Modos de Uso
         </a>
-        <a href="https://dinoapi-swg8.onrender.com/docs" target="_blank" rel="noopener noreferrer" class="api-docs-link px-3 py-1.5 rounded-atlas-sm bg-dino-card hover:bg-dino-card-alt text-dino-bone border border-dino-borda transition-colors flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-2">
+        <a href="https://dinoatlasapi.onrender.com/docs" target="_blank" rel="noopener noreferrer" class="api-docs-link px-3 py-1.5 rounded-atlas-sm bg-dino-card hover:bg-dino-card-alt text-dino-bone border border-dino-borda transition-colors flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-dino-laranja focus-visible:outline-offset-2">
           <span>API Docs</span>
           <svg class="w-3.5 h-3.5 text-dino-laranja" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
@@ -264,6 +264,7 @@
     </div>
   </footer>
 
+  <script src="./src/js/api.js"></script>
   <script src="./src/js/script.js"></script>
 </body>
 </html>

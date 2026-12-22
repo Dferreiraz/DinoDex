@@ -1,6 +1,3 @@
-const API_BASE_URL = 'https://dinoatlasapi.onrender.com/'
-const CACHE_KEY = 'dinodex_species_cache_v4'
-
 const ACTIVE_PILL_CLASSES = ['bg-dino-laranja', 'text-dino-forest', 'font-bold']
 const INACTIVE_PILL_CLASSES = ['bg-dino-card', 'hover:bg-dino-card-alt', 'border', 'border-dino-borda', 'text-dino-bone-suave', 'hover:text-dino-bone', 'font-medium']
 
@@ -17,6 +14,7 @@ const elements = {
     emptyState: document.getElementById('empty-state'),
     clearFiltersBtn: document.getElementById('clear-filters-btn'),
     dinoModal: document.getElementById('dino-modal'),
+    modalCard: document.getElementById('dino-modal-card'),
     closeModalBtn: document.getElementById('close-modal-btn'),
     modalNum: document.getElementById('modal-num'),
     modalName: document.getElementById('modal-name'),
@@ -33,112 +31,12 @@ let allDinosaurs = []
 let activeFilter = 'todos'
 let searchTerm = ''
 
-const normalizeText = (value) => {
-    if (!value) return ''
-    return String(value)
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .trim()
-}
-
 const extractText = (field, fallback = '') => {
     if (!field) return fallback
     if (Array.isArray(field)) return field.map((item) => extractText(item)).filter(Boolean).join(', ') || fallback
     if (typeof field === 'object') return field.name || field.nome || field.label || field.title || fallback
     return String(field)
 }
-
-const extractListFromPayload = (payload) => {
-    if (Array.isArray(payload)) return payload
-    if (!payload || typeof payload !== 'object') return []
-    return payload.data || payload.dinosaurs || payload.items || payload.results || []
-}
-
-const extractPaginationInfo = (payload, currentPage, pageSize) => {
-    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-        return { hasMore: false, totalPages: currentPage }
-    }
-
-    const meta = payload.pagination || payload.meta || payload
-    const totalPages = Number(meta.totalPages || meta.total_pages || meta.pages || 0)
-    const totalItems = Number(meta.total || meta.totalItems || meta.total_items || meta.count || 0)
-
-    if (totalPages > 0) {
-        return { hasMore: currentPage < totalPages, totalPages }
-    }
-
-    if (totalItems > 0 && pageSize > 0) {
-        const calculatedPages = Math.ceil(totalItems / pageSize)
-        return { hasMore: currentPage < calculatedPages, totalPages: calculatedPages }
-    }
-
-    return { hasMore: Boolean(meta.hasNextPage || meta.nextPage || meta.next), totalPages: 0 }
-}
-
-const fetchAllDinosaurs = async () => {
-    const firstRes = await fetch(`${API_BASE_URL}/api/dinosaurs`)
-    if (!firstRes.ok) throw new Error('Falha ao consultar DinoAtlasAPI')
-
-    const firstPayload = await firstRes.json()
-    const firstList = extractListFromPayload(firstPayload)
-    if (firstList.length === 0) return []
-
-    const combined = [...firstList]
-    const seenIds = new Set(firstList.map((item, idx) => item.id ?? item.name ?? idx))
-    const pageSize = firstList.length
-    const { hasMore, totalPages } = extractPaginationInfo(firstPayload, 1, pageSize)
-
-    if (totalPages > 1) {
-        const pageNumbers = Array.from({ length: totalPages - 1 }, (_, i) => i + 2)
-        const responses = await Promise.all(
-            pageNumbers.map((page) => fetch(`${API_BASE_URL}/api/dinosaurs?page=${page}`))
-        )
-
-        for (const res of responses) {
-            if (!res.ok) continue
-            const payload = await res.json()
-            const list = extractListFromPayload(payload)
-            list.forEach((item, idx) => {
-                const key = item.id ?? item.name ?? `${combined.length}-${idx}`
-                if (!seenIds.has(key)) {
-                    seenIds.add(key)
-                    combined.push(item)
-                }
-            })
-        }
-        return combined
-    }
-
-    if (hasMore || firstList.length === 10) {
-        let page = 2
-        while (page <= 50) {
-            const res = await fetch(`${API_BASE_URL}/api/dinosaurs?page=${page}`)
-            if (!res.ok) break
-
-            const payload = await res.json()
-            const list = extractListFromPayload(payload)
-            if (list.length === 0) break
-
-            let addedCount = 0
-            list.forEach((item, idx) => {
-                const key = item.id ?? item.name ?? `${page}-${idx}`
-                if (!seenIds.has(key)) {
-                    seenIds.add(key)
-                    combined.push(item)
-                    addedCount += 1
-                }
-            })
-
-            if (addedCount === 0 || list.length < pageSize) break
-            page += 1
-        }
-    }
-
-    return combined
-}
-
-const formatNumber = (num) => `#${String(num).padStart(4, '0')}`
 
 const formatMeasurement = (value, unit) => {
     if (value === null || value === undefined || value === '') return '--'
@@ -194,8 +92,8 @@ const updateHeroMetrics = (dinoList) => {
     )
 
     if (elements.statSpecies) elements.statSpecies.textContent = dinoList.length
-    if (elements.statFamilies) elements.statFamilies.textContent = uniqueFamilies.size || 16
-    if (elements.statPeriods) elements.statPeriods.textContent = uniquePeriods.size || 3
+    if (elements.statFamilies) elements.statFamilies.textContent = uniqueFamilies.size || '—'
+    if (elements.statPeriods) elements.statPeriods.textContent = uniquePeriods.size || '—'
 }
 
 const createBadge = (label, variant = 'diet') => {
@@ -211,16 +109,19 @@ const createBadge = (label, variant = 'diet') => {
     return span
 }
 
+let lastFocusedElement = null
+
 const openDinoModal = (dino) => {
     if (!elements.dinoModal) return
 
-    elements.modalNum.textContent = formatNumber(dino.number)
+    elements.modalNum.textContent = formatSpecimenNumber(dino.number)
     elements.modalName.textContent = dino.name
-    elements.modalImg.src = dino.image
     elements.modalImg.alt = dino.name
     elements.modalImg.onerror = () => {
+        elements.modalImg.onerror = null
         elements.modalImg.src = '../assets/branding/dinodex-logo.svg'
     }
+    elements.modalImg.src = dino.image
 
     elements.modalBadges.innerHTML = ''
     if (dino.diet) elements.modalBadges.appendChild(createBadge(dino.diet, 'diet'))
@@ -233,13 +134,20 @@ const openDinoModal = (dino) => {
     elements.modalDesc.textContent = dino.description
     elements.modalScannerLink.href = `./dinodex.html?dino=${encodeURIComponent(dino.number)}`
 
+    lastFocusedElement = document.activeElement
     elements.dinoModal.classList.remove('hidden')
+    elements.modalCard?.focus()
 }
 
 const closeDinoModal = () => {
-    if (elements.dinoModal) {
-        elements.dinoModal.classList.add('hidden')
+    if (!elements.dinoModal || elements.dinoModal.classList.contains('hidden')) return
+
+    elements.dinoModal.classList.add('hidden')
+
+    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+        lastFocusedElement.focus()
     }
+    lastFocusedElement = null
 }
 
 const createDinoCard = (dino) => {
@@ -252,19 +160,20 @@ const createDinoCard = (dino) => {
     topRow.className = 'flex justify-end'
     const numSpan = document.createElement('span')
     numSpan.className = 'text-xs font-mono text-dino-fossil'
-    numSpan.textContent = formatNumber(dino.number)
+    numSpan.textContent = formatSpecimenNumber(dino.number)
     topRow.appendChild(numSpan)
 
     const imgWrap = document.createElement('div')
     imgWrap.className = 'h-36 my-3 flex items-center justify-center overflow-hidden'
     const img = document.createElement('img')
-    img.src = dino.image
     img.alt = dino.name
     img.loading = 'lazy'
     img.className = 'max-h-full max-w-full object-contain group-hover:scale-105 transition-transform'
     img.onerror = () => {
+        img.onerror = null
         img.src = '../assets/branding/dinodex-logo.svg'
     }
+    img.src = dino.image
     imgWrap.appendChild(img)
 
     const bottomWrap = document.createElement('div')
@@ -319,7 +228,7 @@ const matchesSearch = (dino) => {
     if (!searchTerm) return true
     const term = normalizeText(searchTerm).replace(/^#/, '')
     const nameMatch = normalizeText(dino.name).includes(term)
-    const numMatch = String(dino.number).includes(term) || formatNumber(dino.number).includes(term)
+    const numMatch = String(dino.number).includes(term) || formatSpecimenNumber(dino.number).includes(term)
     const familyMatch = normalizeText(dino.family).includes(term)
 
     return nameMatch || numMatch || familyMatch
@@ -374,25 +283,11 @@ const resetFilters = () => {
 
 const loadCatalog = async () => {
     try {
-        const cached = sessionStorage.getItem(CACHE_KEY)
-        let rawList = null
-
-        if (cached) {
-            try {
-                const parsed = JSON.parse(cached)
-                if (Array.isArray(parsed) && parsed.length > 0) {
-                    rawList = parsed
-                }
-            } catch {
-                sessionStorage.removeItem(CACHE_KEY)
-            }
-        }
+        let rawList = readCachedDinosaurs()
 
         if (!rawList) {
             rawList = await fetchAllDinosaurs()
-            if (rawList.length > 0) {
-                sessionStorage.setItem(CACHE_KEY, JSON.stringify(rawList))
-            }
+            writeCachedDinosaurs(rawList)
         }
 
         allDinosaurs = rawList.map(normalizeDino)
@@ -402,7 +297,8 @@ const loadCatalog = async () => {
         if (elements.loadingStatus) {
             elements.loadingStatus.textContent = 'Catálogo sincronizado'
         }
-    } catch {
+    } catch (error) {
+        console.error('Falha ao carregar o catálogo da DinoAtlasAPI:', error)
         if (elements.loadingStatus) {
             elements.loadingStatus.textContent = 'Erro ao carregar dados da API'
         }

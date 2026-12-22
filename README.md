@@ -122,6 +122,7 @@ DinoDex/
     │       └── dinodex-logoextended.svg
     │
     ├── js/
+    │   ├── api.js
     │   ├── dinoatlas.js
     │   ├── dinodex.js
     │   ├── script.js
@@ -144,7 +145,7 @@ As seguintes tecnologias e ferramentas foram utilizadas no desenvolvimento:
 
 ### Integração
 
-- [**DinoAtlasAPI**](https://dinoapi-swg8.onrender.com/docs) — API REST própria responsável pelo fornecimento dos dados paleontológicos.
+- [**DinoAtlasAPI**](https://dinoatlasapi.onrender.com/docs) — API REST própria responsável pelo fornecimento dos dados paleontológicos.
 - **Fetch API** — Comunicação HTTP e consumo dos dados.
 - **SessionStorage** — Armazenamento temporário dos dados durante a sessão.
 
@@ -169,7 +170,7 @@ A comunicação acontece por meio de requisições HTTP utilizando a Fetch API d
 |   GET  | `/api/dinosaurs`        | Consulta os dinossauros cadastrados.            |
 |   GET  | `/api/dinosaurs?page=2` | Consulta os registros de uma página específica. |
 
-**Documentação:** [DinoAtlasAPI — API Docs](https://dinoapi-swg8.onrender.com/docs)
+**Documentação:** [DinoAtlasAPI — API Docs](https://dinoatlasapi.onrender.com/docs)
 
 **Repositório:** [DinoAtlasAPI no GitHub](https://github.com/Dferreiraz/DinoAtlasAPI)
 
