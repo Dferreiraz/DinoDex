@@ -4,6 +4,7 @@ import type { EnrichedDinosaur } from '../../lib/types'
 import { formatMeasurement } from '../../lib/utils'
 import Badge from '../ui/Badge'
 import Modal from '../ui/Modal'
+import FavoriteButton from './FavoriteButton'
 
 interface DinoModalProps {
   dinosaur: EnrichedDinosaur | null
@@ -23,7 +24,19 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export default function DinoModal({ dinosaur, onClose }: DinoModalProps) {
   return (
-    <Modal isOpen={Boolean(dinosaur)} onClose={onClose} title={dinosaur?.name ?? 'Detalhes'}>
+    <Modal
+      isOpen={Boolean(dinosaur)}
+      onClose={onClose}
+      title={dinosaur?.name ?? 'Detalhes'}
+      headerAction={
+        dinosaur ? (
+          <FavoriteButton
+            id={dinosaur.id}
+            className="border border-ink-border bg-ink-alt p-1.5 text-paper"
+          />
+        ) : null
+      }
+    >
       {dinosaur && (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div>

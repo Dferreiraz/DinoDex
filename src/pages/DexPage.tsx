@@ -6,6 +6,7 @@ import DinoHabitat from '../components/dino/DinoHabitat'
 import DinoImage from '../components/dino/DinoImage'
 import DinoInfo from '../components/dino/DinoInfo'
 import DinoTaxonomy from '../components/dino/DinoTaxonomy'
+import FavoriteButton from '../components/dino/FavoriteButton'
 import Badge from '../components/ui/Badge'
 import EmptyState from '../components/ui/EmptyState'
 import Skeleton from '../components/ui/Skeleton'
@@ -259,14 +260,20 @@ export default function DexPage() {
                 <span>{currentDino.period?.name ?? 'Era -'}</span>
               </div>
 
-              <h1
-                ref={titleRef}
-                tabIndex={-1}
-                aria-live="polite"
-                className="mb-3 mt-1 truncate font-display text-2xl font-semibold text-ink focus:outline-none sm:text-3xl"
-              >
-                {currentDino.name}
-              </h1>
+              <div className="mb-3 mt-1 flex items-center gap-2">
+                <h1
+                  ref={titleRef}
+                  tabIndex={-1}
+                  aria-live="polite"
+                  className="truncate font-display text-2xl font-semibold text-ink focus:outline-none sm:text-3xl"
+                >
+                  {currentDino.name}
+                </h1>
+                <FavoriteButton
+                  id={currentDino.id}
+                  className="shrink-0 border border-ink/20 bg-ink/5 p-1.5 text-ink"
+                />
+              </div>
 
               <DinoImage dinosaur={currentDino} />
 

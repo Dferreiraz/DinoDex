@@ -14,8 +14,8 @@
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5">
   <img src="https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white" alt="Vite 5">
   <img src="https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 3">
-  <img src="https://img.shields.io/badge/Vitest-68%20passed-6E9F18?logo=vitest&logoColor=white" alt="68 testes unitários e de integração">
-  <img src="https://img.shields.io/badge/Playwright-12%20passed-2EAD33?logo=playwright&logoColor=white" alt="12 testes end-to-end">
+  <img src="https://img.shields.io/badge/Vitest-87%20passed-6E9F18?logo=vitest&logoColor=white" alt="87 testes unitários e de integração">
+  <img src="https://img.shields.io/badge/Playwright-16%20passed-2EAD33?logo=playwright&logoColor=white" alt="16 testes end-to-end">
   <img src="https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel&logoColor=white" alt="Deploy na Vercel">
   <img src="https://img.shields.io/badge/License-MIT-yellow" alt="Licença MIT">
 </p>
@@ -50,6 +50,14 @@ O acervo tem **100 dinossauros**, com imagens, taxonomia, dimensões, descriçã
 |:---:|:---:|
 | ![Scanner](./docs/screenshots/dex.png) | ![Modal](./docs/screenshots/modal.png) |
 
+| Card favoritado | Meus Favoritos |
+|:---:|:---:|
+| ![Card com favorito](./docs/screenshots/favorite-card.png) | ![Favoritos](./docs/screenshots/favorites.png) |
+
+| Comparador de Espécies |
+|:---:|
+| ![Comparador](./docs/screenshots/compare.png) |
+
 ## ✨ Funcionalidades
 
 - **Catálogo (DinoAtlas)**
@@ -65,6 +73,12 @@ O acervo tem **100 dinossauros**, com imagens, taxonomia, dimensões, descriçã
   - Barras de escala para comprimento, altura, peso e velocidade.
   - Navegação anterior/próximo circular e atalhos de teclado.
   - Redirecionamento do deep link legado `/dex?dino=1` → `/dex/1`.
+- **Favoritos e Comparador (v2.1)**
+  - Favoritar espécies pelo coração no card, no modal e no scanner.
+  - Persistência em `localStorage` via Zustand (`dinodex-favorites`).
+  - Página `/favorites` com contador, grid e estado vazio.
+  - Comparador `/compare` de até 3 espécies (dimensões, dieta, período, família e velocidade), com destaque dos maiores valores.
+  - Contador de favoritos no Header.
 - **Qualidade**
   - Estados de loading (skeletons), erro com retry e vazio com CTA.
   - Timeout de 10 s, retry com backoff e tratamento de 404.
@@ -80,7 +94,7 @@ O acervo tem **100 dinossauros**, com imagens, taxonomia, dimensões, descriçã
 | Build | Vite 5 |
 | Estilo | Tailwind CSS 3 |
 | Dados | TanStack Query 5 |
-| Estado do usuário | Zustand *(previsto para favoritos na v2.1)* |
+| Estado do usuário | Zustand 5 (favoritos com `persist`) |
 | Rotas | React Router 6 |
 | Testes | Vitest, Testing Library e MSW |
 | E2E / A11y | Playwright e axe-core |
@@ -143,7 +157,8 @@ src/
 │   └── ui/              # Badge, Card, Modal, Tabs, Skeleton, EmptyState...
 ├── hooks/               # useDinoCatalog, useFilters
 ├── lib/                 # api, queries, lookups, filters, types, utils
-├── pages/               # Home, Atlas, Dex, NotFound
+├── stores/              # favoritos (Zustand + persist)
+├── pages/               # Home, Atlas, Dex, Favorites, Compare, NotFound
 ├── App.tsx
 └── main.tsx
 ```
@@ -151,16 +166,16 @@ src/
 ## 🧪 Qualidade
 
 ```bash
-npm run test          # 68 testes
-npm run test:e2e      # 12 testes
+npm run test          # 87 testes
+npm run test:e2e      # 16 testes
 npm run typecheck     # 0 erros
 npm run lint          # 0 warnings
-npm run build         # bundle JS ~77 kB gzip
+npm run build         # bundle JS ~87 kB gzip
 ```
 
 - Cobertura de `src/lib/`: **98,77%** de linhas.
-- Bundle JS: **~77,5 kB gzip** (alvo: <200 kB).
-- axe-core: **0 violações critical/serious** em Home, Atlas e Dex.
+- Bundle JS: **~87 kB gzip** (alvo: <200 kB).
+- axe-core: **0 violações critical/serious** em Home, Atlas e Dex (todas as abas).
 
 ## 👤 Autor
 
