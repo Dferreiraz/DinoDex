@@ -1,4 +1,4 @@
-const API_BASE_URL = 'https://dinoapi-swg8.onrender.com'
+const API_BASE_URL = 'https://dinoatlasapi.onrender.com/'
 const CACHE_KEY = 'dinodex_species_cache_v4'
 
 const ACTIVE_PILL_CLASSES = ['bg-dino-laranja', 'text-dino-forest', 'font-bold']
