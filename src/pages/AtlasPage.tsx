@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import DinoCard from '../components/dino/DinoCard'
 import DinoModal from '../components/dino/DinoModal'
+import FavoritesSidebar from '../components/layout/FavoritesSidebar'
 import EmptyState from '../components/ui/EmptyState'
 import FilterBar from '../components/ui/FilterBar'
 import SearchBar from '../components/ui/SearchBar'
@@ -17,6 +18,7 @@ export default function AtlasPage() {
   const { filters, setFilters, setSearch, setDietId, setPeriodId, setPage, clearFilters } =
     useFilters()
   const [selectedDino, setSelectedDino] = useState<EnrichedDinosaur | null>(null)
+  const [sidebarExpanded, setSidebarExpanded] = useState(true)
 
   const diets = useMemo(() => Array.from(maps.dietsMap.values()), [maps.dietsMap])
   const periods = useMemo(() => Array.from(maps.periodsMap.values()), [maps.periodsMap])
@@ -39,6 +41,17 @@ export default function AtlasPage() {
 
   return (
     <section className="mx-auto max-w-[1180px] px-4 py-10">
+      <FavoritesSidebar
+        defaultExpanded
+        expanded={sidebarExpanded}
+        onExpandedChange={setSidebarExpanded}
+      />
+
+      <div
+        className={`transition-[margin] duration-300 ${
+          sidebarExpanded ? 'md:ml-72' : 'md:ml-16'
+        }`}
+      >
       <header className="mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">DinoAtlas</h1>
         <p className="text-sm text-paper-soft" aria-live="polite">
@@ -164,6 +177,7 @@ export default function AtlasPage() {
       )}
 
       <DinoModal dinosaur={selectedDino} onClose={() => setSelectedDino(null)} />
+      </div>
     </section>
   )
 }

@@ -128,6 +128,15 @@ export const e2eContinents: Continent[] = [
   { id: 2, name: 'América do Sul', code: 'SA', description: 'Sul.' },
 ]
 
+export async function seedFavorites(page: Page, ids: number[]) {
+  await page.addInitScript((favorites) => {
+    localStorage.setItem(
+      'dinodex-favorites',
+      JSON.stringify({ state: { favorites }, version: 1 })
+    )
+  }, ids)
+}
+
 export async function mockApi(page: Page) {
   await page.route('**/res.cloudinary.com/**', (route) =>
     route.fulfill({

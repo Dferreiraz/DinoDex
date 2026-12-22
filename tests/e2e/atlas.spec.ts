@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { mockApi } from './fixtures/api'
+import { mockApi, seedFavorites } from './fixtures/api'
 
 const cards = (page: Page) => page.getByRole('button', { name: /Ver detalhes de/ })
 
@@ -66,4 +66,20 @@ test('ordenação por numeração desc sincroniza com a URL e sobrevive ao reloa
 
   await expect(page.getByLabel('Ordenar por')).toHaveValue('id:desc')
   await expect(cards(page).first()).toHaveAccessibleName(/Espécime 100/)
+})
+
+test('sidebar de favoritos expande, lista e navega', async ({ page }) => {
+  await seedFavorites(page, [1, 2, 3])
+  await openAtlas(page)
+
+  await expect(page.getByRole('button', { name: 'Recolher favoritos' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Ir para Tyrannosaurus Rex' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Recolher favoritos' }).click()
+  await expect(page.getByRole('button', { name: /Expandir favoritos/ })).toBeVisible()
+
+  await page.getByRole('button', { name: /Expandir favoritos/ }).click()
+  await page.getByRole('link', { name: 'Ir para Tyrannosaurus Rex' }).click()
+
+  await expect(page).toHaveURL(/\/dex\/1$/)
 })

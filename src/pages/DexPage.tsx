@@ -7,6 +7,7 @@ import DinoImage from '../components/dino/DinoImage'
 import DinoInfo from '../components/dino/DinoInfo'
 import DinoTaxonomy from '../components/dino/DinoTaxonomy'
 import FavoriteButton from '../components/dino/FavoriteButton'
+import FavoritesSidebar from '../components/layout/FavoritesSidebar'
 import Badge from '../components/ui/Badge'
 import EmptyState from '../components/ui/EmptyState'
 import Skeleton from '../components/ui/Skeleton'
@@ -18,6 +19,11 @@ import { dinosaurQueryOptions } from '../lib/queries'
 import { formatMeasurement, normalizeText } from '../lib/utils'
 import NotFoundPage from './NotFoundPage'
 
+/**
+ * Decisão de layout: no Dex o FavoritesSidebar é SOBREPOSTO e começa colapsado
+ * (defaultExpanded={false}), em vez de empurrar o conteúdo. Isso preserva a
+ * proporção do visor duplo da Pokédex; no Atlas o sidebar empurra o grid.
+ */
 function ScannerSkeleton() {
   return (
     <section className="mx-auto max-w-[1180px] px-4 py-10" aria-busy="true">
@@ -191,6 +197,8 @@ export default function DexPage() {
 
   return (
     <section className="mx-auto max-w-[1180px] px-4 py-10">
+      <FavoritesSidebar defaultExpanded={false} />
+
       <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-4">
           <Link

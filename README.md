@@ -78,7 +78,7 @@ O acervo tem **100 dinossauros**, com imagens, taxonomia, dimensões, descriçã
   - Persistência em `localStorage` via Zustand (`dinodex-favorites`).
   - Página `/favorites` com contador, grid e estado vazio.
   - Comparador `/compare` de até 3 espécies (dimensões, dieta, período, família e velocidade), com destaque dos maiores valores.
-  - Contador de favoritos no Header.
+  - Sidebar flutuante de favoritos no Atlas e no Dex (colapsável, com drawer no mobile).
 - **Qualidade**
   - Estados de loading (skeletons), erro com retry e vazio com CTA.
   - Timeout de 10 s, retry com backoff e tratamento de 404.

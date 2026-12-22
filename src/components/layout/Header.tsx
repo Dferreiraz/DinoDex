@@ -1,13 +1,10 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import logo from '../../assets/branding/dinodex-mark.webp'
-import { useFavorites } from '../../hooks/useFavorites'
 
 const NAV_ITEMS = [
   { to: '/atlas', label: 'Atlas' },
   { to: '/dex', label: 'Dex' },
-  { to: '/favorites', label: 'Favoritos' },
-  { to: '/compare', label: 'Comparador' },
 ]
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -22,15 +19,6 @@ const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const { favorites } = useFavorites()
-  const favoriteCount = favorites.length
-
-  const favoriteBadge =
-    favoriteCount > 0 ? (
-      <span className="ml-1.5 rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-bold leading-none text-ink">
-        {favoriteCount}
-      </span>
-    ) : null
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink-border bg-ink/95 backdrop-blur">
@@ -58,7 +46,6 @@ export default function Header() {
           {NAV_ITEMS.map((item) => (
             <NavLink key={item.to} to={item.to} className={navLinkClass}>
               {item.label}
-              {item.to === '/favorites' && favoriteBadge}
             </NavLink>
           ))}
           <a
@@ -111,7 +98,6 @@ export default function Header() {
               onClick={() => setIsMenuOpen(false)}
             >
               {item.label}
-              {item.to === '/favorites' && favoriteBadge}
             </NavLink>
           ))}
           <a

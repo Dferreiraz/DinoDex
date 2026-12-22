@@ -4,9 +4,6 @@ import Skeleton from '../components/ui/Skeleton'
 import { useDinoCatalog } from '../hooks/useDinoCatalog'
 import { useFavorites } from '../hooks/useFavorites'
 
-const chipClass =
-  'inline-flex min-h-[44px] items-center gap-2 rounded-full border border-ink-border bg-ink-card px-4 py-2 text-sm text-paper transition-colors hover:border-brand hover:text-brand'
-
 const MINI_CARDS = [
   { num: '#001', bar: 'bg-brand/85' },
   { num: '#002', bar: 'bg-fossil/85' },
@@ -237,42 +234,65 @@ export default function HomePage() {
           </article>
         </div>
 
-        <div className="mt-8 border-t border-ink-border pt-6">
-          <h2 className="mb-3 font-mono text-xs uppercase tracking-widest text-fossil">
+        <section aria-labelledby="tools-title" className="mt-8 border-t border-ink-border pt-6">
+          <h2
+            id="tools-title"
+            className="mb-3 font-mono text-xs uppercase tracking-widest text-fossil"
+          >
             Ferramentas
           </h2>
-          <div className="flex flex-wrap gap-2">
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Link
               to="/favorites"
-              aria-label={`Favoritos${favoriteCount > 0 ? `: ${favoriteCount} espécies` : ''}`}
-              className={chipClass}
+              className="group flex min-h-[44px] items-center gap-4 rounded-lg border border-ink-border bg-ink-card p-4 transition hover:-translate-y-0.5 hover:border-brand"
             >
-              <span aria-hidden="true">♡</span>
-              Favoritos
+              <span
+                aria-hidden="true"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-atlas-sm bg-ink-alt text-lg text-brand"
+              >
+                ♡
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-paper">Favoritos</span>
+                <span className="block text-sm text-paper-soft">Sua coleção pessoal</span>
+              </span>
               {favoriteCount > 0 && (
-                <span className="rounded-full bg-brand px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-ink">
+                <span className="rounded-full bg-brand px-2 py-0.5 font-mono text-[10px] font-bold leading-none text-ink">
                   {favoriteCount}
                 </span>
               )}
+              <span
+                aria-hidden="true"
+                className="text-brand opacity-60 transition-opacity group-hover:opacity-100"
+              >
+                →
+              </span>
             </Link>
 
-            <Link to="/compare" aria-label="Comparador de espécies" className={chipClass}>
-              <span aria-hidden="true">⚖</span>
-              Comparador
-            </Link>
-
-            <a
-              href="https://dinoatlasapi.onrender.com/docs"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="API Docs da DinoAtlasAPI (abre em nova aba)"
-              className={chipClass}
+            <Link
+              to="/compare"
+              className="group flex min-h-[44px] items-center gap-4 rounded-lg border border-ink-border bg-ink-card p-4 transition hover:-translate-y-0.5 hover:border-brand"
             >
-              <span aria-hidden="true">↗</span>
-              API Docs
-            </a>
+              <span
+                aria-hidden="true"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-atlas-sm bg-ink-alt text-lg text-brand"
+              >
+                ⚖
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-paper">Comparador</span>
+                <span className="block text-sm text-paper-soft">Até 3 espécies lado a lado</span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="text-brand opacity-60 transition-opacity group-hover:opacity-100"
+              >
+                →
+              </span>
+            </Link>
           </div>
-        </div>
+        </section>
       </section>
     </>
   )
