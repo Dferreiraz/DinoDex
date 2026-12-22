@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <strong>Enciclopédia interativa de dinossauros</strong> — catálogo completo e scanner individual de espécies,
-  construídos em React + TypeScript sobre a DinoAtlas API.
+  <strong>Enciclopédia interativa de dinossauros</strong> — catálogo completo, scanner individual,
+  coleção pessoal e comparador de espécies, construídos em React + TypeScript sobre a DinoAtlas API.
 </p>
 
 <p align="center">
@@ -14,8 +14,8 @@
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5">
   <img src="https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white" alt="Vite 5">
   <img src="https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 3">
-  <img src="https://img.shields.io/badge/Vitest-87%20passed-6E9F18?logo=vitest&logoColor=white" alt="87 testes unitários e de integração">
-  <img src="https://img.shields.io/badge/Playwright-16%20passed-2EAD33?logo=playwright&logoColor=white" alt="16 testes end-to-end">
+  <img src="https://img.shields.io/badge/Vitest-94%20passed-6E9F18?logo=vitest&logoColor=white" alt="94 testes unitários e de integração">
+  <img src="https://img.shields.io/badge/Playwright-21%20passed-2EAD33?logo=playwright&logoColor=white" alt="21 testes end-to-end">
   <img src="https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel&logoColor=white" alt="Deploy na Vercel">
   <img src="https://img.shields.io/badge/License-MIT-yellow" alt="Licença MIT">
 </p>
@@ -42,7 +42,7 @@ O acervo tem **100 dinossauros**, com imagens, taxonomia, dimensões, descriçã
 
 ## 📸 Demonstração
 
-| Home | DinoAtlas |
+| Home com faixa de ferramentas | Atlas com sidebar de favoritos |
 |:---:|:---:|
 | ![Home](./docs/screenshots/home.png) | ![Catálogo](./docs/screenshots/atlas.png) |
 
@@ -50,11 +50,11 @@ O acervo tem **100 dinossauros**, com imagens, taxonomia, dimensões, descriçã
 |:---:|:---:|
 | ![Scanner](./docs/screenshots/dex.png) | ![Modal](./docs/screenshots/modal.png) |
 
-| Card favoritado | Meus Favoritos |
+| Card com coração ativo | Página Meus Favoritos |
 |:---:|:---:|
 | ![Card com favorito](./docs/screenshots/favorite-card.png) | ![Favoritos](./docs/screenshots/favorites.png) |
 
-| Comparador de Espécies |
+| Comparador com 3 espécies |
 |:---:|
 | ![Comparador](./docs/screenshots/compare.png) |
 
@@ -74,11 +74,9 @@ O acervo tem **100 dinossauros**, com imagens, taxonomia, dimensões, descriçã
   - Navegação anterior/próximo circular e atalhos de teclado.
   - Redirecionamento do deep link legado `/dex?dino=1` → `/dex/1`.
 - **Favoritos e Comparador (v2.1)**
-  - Favoritar espécies pelo coração no card, no modal e no scanner.
-  - Persistência em `localStorage` via Zustand (`dinodex-favorites`).
-  - Página `/favorites` com contador, grid e estado vazio.
-  - Comparador `/compare` de até 3 espécies (dimensões, dieta, período, família e velocidade), com destaque dos maiores valores.
-  - Sidebar flutuante de favoritos no Atlas e no Dex (colapsável, com drawer no mobile).
+  - ♡ **Favoritos**: coleção pessoal persistida no `localStorage` (Zustand + `persist`), acessível pelo mini card na Home, pela sidebar flutuante no Atlas e no Dex e pela página dedicada `/favorites`, com estado vazio e remoção individual.
+  - ⚖ **Comparador**: selecione até 3 espécies e compare lado a lado nome, período, dieta, família, comprimento, altura, peso e velocidade, com destaque para o maior valor de cada métrica.
+  - 📚 **Sidebar flutuante**: painel colapsável de favoritos no Atlas (expandido por padrão, empurra o grid) e no Dex (colapsado, sobreposto ao visor), com drawer no mobile.
 - **Qualidade**
   - Estados de loading (skeletons), erro com retry e vazio com CTA.
   - Timeout de 10 s, retry com backoff e tratamento de 404.
@@ -166,16 +164,17 @@ src/
 ## 🧪 Qualidade
 
 ```bash
-npm run test          # 87 testes
-npm run test:e2e      # 16 testes
+npm run test          # 94 testes
+npm run test:e2e      # 21 testes
 npm run typecheck     # 0 erros
 npm run lint          # 0 warnings
-npm run build         # bundle JS ~87 kB gzip
+npm run build         # bundle JS ~89 kB gzip
 ```
 
 - Cobertura de `src/lib/`: **98,77%** de linhas.
-- Bundle JS: **~87 kB gzip** (alvo: <200 kB).
-- axe-core: **0 violações critical/serious** em Home, Atlas e Dex (todas as abas).
+- Bundle JS: **88,73 kB gzip** (alvo: <200 kB).
+- axe-core: **0 violações critical/serious** em Home, Atlas e Dex (todas as abas, incluindo a sidebar de favoritos).
+- Estado persistido: **Zustand + localStorage** cobertos por testes unitários e de integração.
 
 ## 👤 Autor
 
