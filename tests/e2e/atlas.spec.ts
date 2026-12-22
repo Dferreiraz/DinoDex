@@ -51,3 +51,19 @@ test('paginação avança para a página 2', async ({ page }) => {
   await expect(page.getByText('Página 2 de 5')).toBeVisible()
   await expect(cards(page)).toHaveCount(24)
 })
+
+test('ordenação por numeração desc sincroniza com a URL e sobrevive ao reload', async ({
+  page,
+}) => {
+  await openAtlas(page)
+
+  await page.getByLabel('Ordenar por').selectOption({ label: 'Numeração (#100 → #001)' })
+
+  await expect(page).toHaveURL(/sort=id&order=desc/)
+  await expect(cards(page).first()).toHaveAccessibleName(/Espécime 100/)
+
+  await page.reload()
+
+  await expect(page.getByLabel('Ordenar por')).toHaveValue('id:desc')
+  await expect(cards(page).first()).toHaveAccessibleName(/Espécime 100/)
+})

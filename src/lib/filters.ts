@@ -1,7 +1,7 @@
 import type { EnrichedDinosaur } from './types'
 import { normalizeText } from './utils'
 
-export type DinoSortField = 'name' | 'length' | 'weight' | 'height' | 'estimatedSpeed'
+export type DinoSortField = 'id' | 'name' | 'length' | 'weight' | 'height' | 'estimatedSpeed'
 export type SortOrder = 'asc' | 'desc'
 
 export interface DinoFilterState {
@@ -29,6 +29,12 @@ export const filterDinosaurs = (
   })
 }
 
+const toComparableNumber = (value: unknown): number | null => {
+  if (value === null || value === undefined || value === '') return null
+  const parsed = typeof value === 'number' ? value : Number(value)
+  return Number.isFinite(parsed) ? parsed : null
+}
+
 export const sortDinosaurs = (
   dinosaurs: EnrichedDinosaur[],
   sort: DinoSortField = 'name',
@@ -41,7 +47,15 @@ export const sortDinosaurs = (
       return a.name.localeCompare(b.name, 'pt-BR') * direction
     }
 
-    return ((a[sort] as number) - (b[sort] as number)) * direction
+    const aValue = toComparableNumber(a[sort])
+    const bValue = toComparableNumber(b[sort])
+
+    // Medidas ausentes/inválidas ficam no final em asc e desc.
+    if (aValue === null && bValue === null) return 0
+    if (aValue === null) return 1
+    if (bValue === null) return -1
+
+    return (aValue - bValue) * direction
   })
 }
 

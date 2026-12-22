@@ -17,11 +17,16 @@ interface FilterBarProps {
 }
 
 const SORT_OPTIONS: { value: string; label: string }[] = [
+  { value: 'id:asc', label: 'Numeração (#001 → #100)' },
+  { value: 'id:desc', label: 'Numeração (#100 → #001)' },
   { value: 'name:asc', label: 'Nome (A-Z)' },
   { value: 'name:desc', label: 'Nome (Z-A)' },
   { value: 'length:desc', label: 'Comprimento (maior→menor)' },
+  { value: 'length:asc', label: 'Comprimento (menor→maior)' },
   { value: 'weight:desc', label: 'Peso (maior→menor)' },
+  { value: 'weight:asc', label: 'Peso (menor→maior)' },
   { value: 'height:desc', label: 'Altura (maior→menor)' },
+  { value: 'height:asc', label: 'Altura (menor→maior)' },
 ]
 
 const selectClass =

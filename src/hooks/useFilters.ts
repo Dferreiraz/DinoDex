@@ -11,7 +11,7 @@ export interface DinoFilters {
   page: number
 }
 
-const SORT_FIELDS: DinoSortField[] = ['name', 'length', 'weight', 'height', 'estimatedSpeed']
+const SORT_FIELDS: DinoSortField[] = ['id', 'name', 'length', 'weight', 'height', 'estimatedSpeed']
 
 const parseNumber = (value: string | null): number | null => {
   if (value === null) return null

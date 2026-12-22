@@ -75,4 +75,21 @@ describe('useFilters', () => {
       page: 2,
     })
   })
+
+  it('restaura as novas opções de ordenação da URL', () => {
+    const cases: [string, string, string][] = [
+      ['/atlas?sort=id&order=asc', 'id', 'asc'],
+      ['/atlas?sort=id&order=desc', 'id', 'desc'],
+      ['/atlas?sort=length&order=asc', 'length', 'asc'],
+      ['/atlas?sort=weight&order=asc', 'weight', 'asc'],
+      ['/atlas?sort=height&order=asc', 'height', 'asc'],
+    ]
+
+    for (const [route, sort, order] of cases) {
+      const { result, unmount } = renderFilters(route)
+      expect(result.current.filters.filters.sort).toBe(sort)
+      expect(result.current.filters.filters.order).toBe(order)
+      unmount()
+    }
+  })
 })

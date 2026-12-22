@@ -92,6 +92,37 @@ describe('sortDinosaurs', () => {
       20, 27, 40,
     ])
   })
+
+  it('ordena por numeração (id) asc e desc', () => {
+    expect(sortDinosaurs(dinos, 'id', 'asc').map((d) => d.id)).toEqual([1, 2, 3])
+    expect(sortDinosaurs(dinos, 'id', 'desc').map((d) => d.id)).toEqual([3, 2, 1])
+  })
+
+  it('ordena comprimento, peso e altura asc', () => {
+    expect(sortDinosaurs(dinos, 'length', 'asc').map((d) => d.length)).toEqual([2, 9, 12.3])
+    expect(sortDinosaurs(dinos, 'weight', 'asc').map((d) => d.weight)).toEqual([15, 6000, 8400])
+    expect(sortDinosaurs(dinos, 'height', 'asc').map((d) => d.height)).toEqual([0.7, 3, 4])
+  })
+
+  it('mantém medidas ausentes/inválidas no final em asc e desc', () => {
+    const missing = {
+      ...dinos[0],
+      id: 99,
+      length: null,
+      weight: undefined,
+      height: Number.NaN,
+    } as unknown as (typeof dinos)[number]
+
+    const withMissing = [...dinos, missing]
+
+    for (const field of ['length', 'weight', 'height'] as const) {
+      const asc = sortDinosaurs(withMissing, field, 'asc')
+      const desc = sortDinosaurs(withMissing, field, 'desc')
+
+      expect(asc[asc.length - 1].id).toBe(99)
+      expect(desc[desc.length - 1].id).toBe(99)
+    }
+  })
 })
 
 describe('paginate', () => {

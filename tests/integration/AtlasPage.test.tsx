@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom'
@@ -115,6 +115,15 @@ describe('AtlasPage', () => {
 
     expect(await screen.findByText('Página 2 de 5')).toBeInTheDocument()
     expect(await getCards()).toHaveLength(24)
+  })
+
+  it('expõe 10 opções de ordenação e restaura sort/order da URL', async () => {
+    renderAtlas('/atlas?sort=id&order=desc')
+
+    const select = screen.getByLabelText('Ordenar por')
+    expect(select).toHaveValue('id:desc')
+    expect(within(select).getAllByRole('option')).toHaveLength(10)
+    expect((await getCards())[0]).toHaveAccessibleName(/Espécime 100/)
   })
 
   it('abre o modal ao clicar em um card e fecha com ESC', async () => {
