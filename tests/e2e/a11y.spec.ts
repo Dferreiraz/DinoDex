@@ -28,7 +28,9 @@ async function audit(page: Page, path: string) {
 
 test('home sem violações críticas/serious', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1, name: 'DinoDex' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { level: 1, name: /Explore a era dos dinossauros/ })
+  ).toBeVisible()
   await audit(page, '/')
 })
 
