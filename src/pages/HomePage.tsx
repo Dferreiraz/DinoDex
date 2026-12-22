@@ -2,6 +2,10 @@ import { Link } from 'react-router-dom'
 import logoExtended from '../assets/branding/dinodex-logoextended.webp'
 import Skeleton from '../components/ui/Skeleton'
 import { useDinoCatalog } from '../hooks/useDinoCatalog'
+import { useFavorites } from '../hooks/useFavorites'
+
+const chipClass =
+  'inline-flex min-h-[44px] items-center gap-2 rounded-full border border-ink-border bg-ink-card px-4 py-2 text-sm text-paper transition-colors hover:border-brand hover:text-brand'
 
 const MINI_CARDS = [
   { num: '#001', bar: 'bg-brand/85' },
@@ -12,6 +16,8 @@ const MINI_CARDS = [
 
 export default function HomePage() {
   const { dinosaurs, isLoading, isError } = useDinoCatalog()
+  const { favorites } = useFavorites()
+  const favoriteCount = favorites.length
 
   const metrics = [
     { label: 'Espécies', value: dinosaurs.length, color: 'text-brand' },
@@ -229,6 +235,43 @@ export default function HomePage() {
               </Link>
             </div>
           </article>
+        </div>
+
+        <div className="mt-8 border-t border-ink-border pt-6">
+          <h2 className="mb-3 font-mono text-xs uppercase tracking-widest text-fossil">
+            Ferramentas
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/favorites"
+              aria-label={`Favoritos${favoriteCount > 0 ? `: ${favoriteCount} espécies` : ''}`}
+              className={chipClass}
+            >
+              <span aria-hidden="true">♡</span>
+              Favoritos
+              {favoriteCount > 0 && (
+                <span className="rounded-full bg-brand px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-ink">
+                  {favoriteCount}
+                </span>
+              )}
+            </Link>
+
+            <Link to="/compare" aria-label="Comparador de espécies" className={chipClass}>
+              <span aria-hidden="true">⚖</span>
+              Comparador
+            </Link>
+
+            <a
+              href="https://dinoatlasapi.onrender.com/docs"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="API Docs da DinoAtlasAPI (abre em nova aba)"
+              className={chipClass}
+            >
+              <span aria-hidden="true">↗</span>
+              API Docs
+            </a>
+          </div>
         </div>
       </section>
     </>
