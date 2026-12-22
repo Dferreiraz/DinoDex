@@ -31,6 +31,8 @@ O projeto possui uma interface principal que apresenta os dois modos disponívei
 - **DinoAtlas:** catálogo de dinossauros organizado em cards, com recursos de pesquisa e filtragem.
 - **DinoDex:** scanner interativo inspirado no conceito de uma Pokédex, permitindo explorar individualmente cada espécime e suas informações.
 
+- **Deploy:** [Acessar o DinoDex V1](https://dferreiraz.github.io/DinoDex/)
+
 ---
 
 ## ⚙️ Funcionalidades
