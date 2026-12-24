@@ -186,7 +186,7 @@ npm run build         # entry JS ~70 kB gzip + chunks lazy
 
 - Cobertura de `src/lib/`: threshold ≥70% (provider v8).
 - Bundle JS: **69,92 kB gzip** no entry principal + chunks lazy por rota (alvo: <200 kB).
-- CI no GitHub Actions (`.github/workflows/ci.yml`): `typecheck`, `lint`, `test`, `build` e **Lighthouse CI** (`lighthouserc.json`) em Node 20.
+- CI no GitHub Actions (`.github/workflows/ci.yml`): `typecheck`, `lint`, `test`, `build` e **Lighthouse CI** (`lighthouserc.json`) em Node 22.
 - axe-core: **0 violações critical/serious** em Home, Atlas, Dex (todas as abas, incluindo a sidebar de favoritos), Favoritos, Comparador e rota inexistente.
 - Estado persistido: **Zustand + localStorage** cobertos por testes unitários e de integração.
 

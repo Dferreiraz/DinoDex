@@ -16,7 +16,7 @@
 
 **Status do MVP:** todas as entregas D1–D7 foram concluídas.
 - **D6:** testes unitários/integração/E2E, axe-core, skeletons, `width/height`/lazy e threshold de cobertura (`src/lib/**` ≥70%) implementados; thresholds de Lighthouse (performance ≥0.90, a11y ≥0.95, best-practices ≥0.95, SEO ≥0.90) monitorados via Lighthouse CI no Actions.
-- **D7:** `.env.example`, `vercel.json`, screenshots e URL pública **https://odinodex.vercel.app/** no `README.md`; workflow `.github/workflows/ci.yml` com job `quality` (Node 20: `npm ci` → `typecheck` → `lint` → `test` → `build`) e job `lighthouse` (`npx --yes @lhci/cli@0.14.0 autorun` com `lighthouserc.json`).
+- **D7:** `.env.example`, `vercel.json`, screenshots e URL pública **https://odinodex.vercel.app/** no `README.md`; workflow `.github/workflows/ci.yml` com job `quality` (Node 22: `npm ci` → `typecheck` → `lint` → `test` → `build`) e job `lighthouse` (`npx --yes @lhci/cli@0.14.0 autorun` com `lighthouserc.json`).
 
 ### Escopo mínimo aceitável (se o prazo apertar)
 
