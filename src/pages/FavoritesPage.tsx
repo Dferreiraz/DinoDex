@@ -6,6 +6,7 @@ import EmptyState from '../components/ui/EmptyState'
 import Skeleton from '../components/ui/Skeleton'
 import { useDinoCatalog } from '../hooks/useDinoCatalog'
 import { useFavorites } from '../hooks/useFavorites'
+import { downloadFile, formatFavoritesAsCsv, formatFavoritesAsJson } from '../lib/export'
 import type { EnrichedDinosaur } from '../lib/types'
 
 export default function FavoritesPage() {
@@ -20,16 +21,60 @@ export default function FavoritesPage() {
   )
   const countLabel =
     favoriteDinos.length === 1 ? '1 espécie' : `${favoriteDinos.length} espécies`
+  const compareIds = favoriteDinos
+    .slice(0, 3)
+    .map((dino) => dino.id)
+    .join(',')
+
+  const handleExportJson = () =>
+    downloadFile(
+      formatFavoritesAsJson(favoriteDinos),
+      'dinodex-favoritos.json',
+      'application/json'
+    )
+
+  const handleExportCsv = () =>
+    downloadFile(
+      formatFavoritesAsCsv(favoriteDinos),
+      'dinodex-favoritos.csv',
+      'text/csv;charset=utf-8'
+    )
 
   return (
     <section className="mx-auto max-w-[1180px] px-4 py-10">
-      <header className="mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <header className="mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-2">
         <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
           Meus Favoritos
         </h1>
         <p className="text-sm text-paper-soft" aria-live="polite">
           {countLabel}
         </p>
+        {favoriteDinos.length > 0 && (
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportJson}
+              className="rounded-atlas-sm border border-ink-border px-3 py-1.5 text-xs font-medium text-paper transition-colors hover:border-brand hover:text-brand"
+            >
+              Exportar JSON
+            </button>
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="rounded-atlas-sm border border-ink-border px-3 py-1.5 text-xs font-medium text-paper transition-colors hover:border-brand hover:text-brand"
+            >
+              Exportar CSV
+            </button>
+            {favoriteDinos.length >= 2 && (
+              <Link
+                to={`/compare?ids=${compareIds}`}
+                className="rounded-atlas-sm border border-ink-border px-3 py-1.5 text-xs font-medium text-paper transition-colors hover:border-brand hover:text-brand"
+              >
+                Comparar
+              </Link>
+            )}
+          </div>
+        )}
       </header>
 
       {isLoading && (

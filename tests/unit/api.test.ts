@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiRequestError, getDinosaur, getDinosaurs, getDiets } from '../../src/lib/api'
+import { mockDinosaurs } from '../mocks/handlers'
 import { server } from '../mocks/server'
 
 describe('api client', () => {
@@ -49,6 +50,102 @@ describe('api client', () => {
       message: 'Erro interno do servidor',
       status: 500,
     })
+  })
+
+  it('lança ApiRequestError quando a API retorna success: false com HTTP 200', async () => {
+    server.use(
+      http.get('*/api/dinosaurs', () =>
+        HttpResponse.json({ success: false, message: 'Falha lógica da API' })
+      )
+    )
+
+    await expect(getDinosaurs()).rejects.toMatchObject({
+      name: 'ApiRequestError',
+      message: 'Falha lógica da API',
+      status: 200,
+    })
+    await expect(getDinosaurs()).rejects.toBeInstanceOf(ApiRequestError)
+  })
+
+  it('rejeita resposta de lista com data que não é array', async () => {
+    server.use(
+      http.get('*/api/dinosaurs', () =>
+        HttpResponse.json({
+          success: true,
+          data: { id: 1 },
+          meta: { page: 1, limit: 10, total: 0, totalPages: 0 },
+        })
+      )
+    )
+
+    await expect(getDinosaurs()).rejects.toMatchObject({
+      name: 'ApiRequestError',
+      message: 'Resposta inválida da API.',
+    })
+  })
+
+  it('rejeita lookup com data que não é array', async () => {
+    server.use(http.get('*/api/diets', () => HttpResponse.json({ success: true, data: null })))
+
+    await expect(getDiets()).rejects.toThrow('Resposta inválida da API.')
+  })
+
+  it('rejeita itens inválidos na lista de dinossauros', async () => {
+    server.use(
+      http.get('*/api/dinosaurs', () =>
+        HttpResponse.json({
+          success: true,
+          data: [{ ...mockDinosaurs[0], name: null }],
+          meta: { page: 1, limit: 10, total: 1, totalPages: 1 },
+        })
+      )
+    )
+
+    await expect(getDinosaurs()).rejects.toMatchObject({
+      name: 'ApiRequestError',
+      message: 'Resposta inválida da API.',
+    })
+  })
+
+  it('rejeita dinossauro sem id numérico ou name string', async () => {
+    const invalidPayloads = [
+      { ...mockDinosaurs[0], id: '1' },
+      { ...mockDinosaurs[0], name: 123 },
+    ]
+
+    for (const invalid of invalidPayloads) {
+      server.use(
+        http.get('*/api/dinosaurs/:id', () =>
+          HttpResponse.json({ success: true, data: invalid })
+        )
+      )
+
+      await expect(getDinosaur(1)).rejects.toMatchObject({
+        name: 'ApiRequestError',
+        message: 'Resposta inválida da API.',
+      })
+    }
+  })
+
+  it('valida continentId escalar e countryId/formationId como arrays', async () => {
+    const invalidPayloads = [
+      { ...mockDinosaurs[0], continentId: [1] },
+      { ...mockDinosaurs[0], countryId: 1 },
+      { ...mockDinosaurs[0], formationId: '1' },
+    ]
+
+    for (const invalid of invalidPayloads) {
+      server.use(
+        http.get('*/api/dinosaurs/:id', () =>
+          HttpResponse.json({ success: true, data: invalid })
+        )
+      )
+
+      await expect(getDinosaur(1)).rejects.toMatchObject({
+        name: 'ApiRequestError',
+        message: 'Resposta inválida da API.',
+      })
+    }
   })
 
   it('aborta a requisição após 10s de timeout', async () => {

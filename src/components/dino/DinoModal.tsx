@@ -4,6 +4,7 @@ import type { EnrichedDinosaur } from '../../lib/types'
 import { formatMeasurement } from '../../lib/utils'
 import Badge from '../ui/Badge'
 import Modal from '../ui/Modal'
+import { DinoImageWithFallback } from './DinoImage'
 import FavoriteButton from './FavoriteButton'
 
 interface DinoModalProps {
@@ -41,13 +42,10 @@ export default function DinoModal({ dinosaur, onClose }: DinoModalProps) {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div>
             <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-atlas-sm border border-ink-border bg-ink-alt p-3">
-              <img
-                src={dinosaur.imagem}
-                alt={dinosaur.name}
+              <DinoImageWithFallback
+                dinosaur={dinosaur}
                 width={640}
                 height={480}
-                loading="lazy"
-                decoding="async"
                 className="max-h-full max-w-full object-contain"
               />
             </div>

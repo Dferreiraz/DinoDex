@@ -14,6 +14,7 @@ import Skeleton from '../components/ui/Skeleton'
 import Tabs from '../components/ui/Tabs'
 import { useDinoCatalog } from '../hooks/useDinoCatalog'
 import { ApiRequestError } from '../lib/api'
+import { filterDinosaurs } from '../lib/filters'
 import { enrichDinosaur } from '../lib/lookups'
 import { dinosaurQueryOptions } from '../lib/queries'
 import { formatMeasurement, normalizeText } from '../lib/utils'
@@ -53,15 +54,24 @@ export default function DexPage() {
     if (legacyId) navigate(`/dex/${legacyId}`, { replace: true })
   }, [legacyId, navigate])
 
-  const dinosaurQuery = useQuery({
-    ...dinosaurQueryOptions(id),
-    enabled: isValidId,
-  })
   const {
     dinosaurs,
     maps,
     isLoading: isCatalogLoading,
   } = useDinoCatalog()
+
+  const catalogDino = useMemo(
+    () => dinosaurs.find((dino) => dino.id === id),
+    [dinosaurs, id]
+  )
+
+  const dinosaurQuery = useQuery({
+    ...dinosaurQueryOptions(id),
+    enabled: isValidId && !catalogDino && !isCatalogLoading,
+    placeholderData: catalogDino
+      ? { success: true as const, data: catalogDino }
+      : undefined,
+  })
 
   // /dex sem id: vai para o primeiro espécime do catálogo (ou 1 como fallback).
   useEffect(() => {
@@ -74,7 +84,7 @@ export default function DexPage() {
     }
   }, [isBaseRoute, dinosaurs, isCatalogLoading, navigate])
 
-  const rawDino = dinosaurQuery.data?.data
+  const rawDino = dinosaurQuery.data?.data ?? catalogDino
   const currentDino = useMemo(
     () => (rawDino ? enrichDinosaur(rawDino, maps) : undefined),
     [rawDino, maps]
@@ -129,10 +139,11 @@ export default function DexPage() {
       return
     }
 
-    const found = dinosaurs.find(
-      (dino) =>
-        normalizeText(dino.name).includes(term) || normalizeText(dino.genus).includes(term)
-    )
+    const [found] = filterDinosaurs(dinosaurs, {
+      search: raw,
+      dietId: null,
+      periodId: null,
+    })
 
     if (found) {
       setSearchFeedback('')
@@ -154,7 +165,7 @@ export default function DexPage() {
 
   if (!isValidId) return <NotFoundPage />
 
-  if (dinosaurQuery.isLoading) return <ScannerSkeleton />
+  if ((isCatalogLoading && !catalogDino) || dinosaurQuery.isLoading) return <ScannerSkeleton />
 
   if (dinosaurQuery.error instanceof ApiRequestError && dinosaurQuery.error.status === 404) {
     return <NotFoundPage />

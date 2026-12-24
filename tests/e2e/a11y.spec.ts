@@ -73,3 +73,29 @@ test('todas as abas do scanner sem violações críticas/serious', async ({ page
     expect(await getBlockingViolations(page)).toEqual([])
   }
 })
+
+test('favoritos sem violações críticas/serious', async ({ page }) => {
+  await seedFavorites(page, [1, 2, 3])
+  await page.goto('/favorites')
+  await expect(page.getByRole('button', { name: /Ver detalhes de/ }).first()).toBeVisible({
+    timeout: 20_000,
+  })
+
+  expect(await getBlockingViolations(page)).toEqual([])
+})
+
+test('comparador sem violações críticas/serious', async ({ page }) => {
+  await page.goto('/compare?ids=1,2')
+  await expect(page.getByRole('table')).toBeVisible({ timeout: 20_000 })
+
+  expect(await getBlockingViolations(page)).toEqual([])
+})
+
+test('rota inexistente sem violações críticas/serious', async ({ page }) => {
+  await page.goto('/rota-inexistente')
+  await expect(
+    page.getByRole('heading', { name: '404 - Dinossauro não encontrado' })
+  ).toBeVisible()
+
+  expect(await getBlockingViolations(page)).toEqual([])
+})

@@ -242,7 +242,7 @@ export default function HomePage() {
             Ferramentas
           </h2>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Link
               to="/favorites"
               className="group flex min-h-[44px] items-center gap-4 rounded-lg border border-ink-border bg-ink-card p-4 transition hover:-translate-y-0.5 hover:border-brand"
@@ -283,6 +283,28 @@ export default function HomePage() {
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-paper">Comparador</span>
                 <span className="block text-sm text-paper-soft">Até 3 espécies lado a lado</span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="text-brand opacity-60 transition-opacity group-hover:opacity-100"
+              >
+                →
+              </span>
+            </Link>
+
+            <Link
+              to="/quiz"
+              className="group flex min-h-[44px] items-center gap-4 rounded-lg border border-ink-border bg-ink-card p-4 transition hover:-translate-y-0.5 hover:border-brand"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-atlas-sm bg-ink-alt text-lg font-bold text-brand"
+              >
+                ?
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-paper">Quiz</span>
+                <span className="block text-sm text-paper-soft">Quem é este dinossauro?</span>
               </span>
               <span
                 aria-hidden="true"

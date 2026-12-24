@@ -6,7 +6,12 @@
 
 <p align="center">
   <strong>Enciclopédia interativa de dinossauros</strong> — catálogo completo, scanner individual,
-  coleção pessoal e comparador de espécies, construídos em React + TypeScript sobre a DinoAtlas API.
+  coleção pessoal, comparador de espécies, quiz educativo e PWA offline, construídos em React +
+  TypeScript sobre a DinoAtlas API.
+</p>
+
+<p align="center">
+  🌐 <strong>Produção:</strong> <a href="https://odinodex.vercel.app/">https://odinodex.vercel.app/</a>
 </p>
 
 <p align="center">
@@ -14,8 +19,8 @@
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5">
   <img src="https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white" alt="Vite 5">
   <img src="https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 3">
-  <img src="https://img.shields.io/badge/Vitest-94%20passed-6E9F18?logo=vitest&logoColor=white" alt="94 testes unitários e de integração">
-  <img src="https://img.shields.io/badge/Playwright-21%20passed-2EAD33?logo=playwright&logoColor=white" alt="21 testes end-to-end">
+  <img src="https://img.shields.io/badge/Vitest-114%20passed-6E9F18?logo=vitest&logoColor=white" alt="114 testes unitários e de integração">
+  <img src="https://img.shields.io/badge/Playwright-27%20passed-2EAD33?logo=playwright&logoColor=white" alt="27 testes end-to-end">
   <img src="https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel&logoColor=white" alt="Deploy na Vercel">
   <img src="https://img.shields.io/badge/License-MIT-yellow" alt="Licença MIT">
 </p>
@@ -76,7 +81,12 @@ O acervo tem **100 dinossauros**, com imagens, taxonomia, dimensões, descriçã
 - **Favoritos e Comparador (v2.1)**
   - ♡ **Favoritos**: coleção pessoal persistida no `localStorage` (Zustand + `persist`), acessível pelo mini card na Home, pela sidebar flutuante no Atlas e no Dex e pela página dedicada `/favorites`, com estado vazio e remoção individual.
   - ⚖ **Comparador**: selecione até 3 espécies e compare lado a lado nome, período, dieta, família, comprimento, altura, peso e velocidade, com destaque para o maior valor de cada métrica.
+  - 🔗 **Comparador compartilhável**: o estado da comparação é persistido na URL (`/compare?ids=1,4,12`), com validação de IDs, limite de 3 e links diretos a partir dos favoritos.
   - 📚 **Sidebar flutuante**: painel colapsável de favoritos no Atlas (expandido por padrão, empurra o grid) e no Dex (colapsado, sobreposto ao visor), com drawer no mobile.
+- **Novidades v2.2**
+  - 🦕 **Quiz educativo (`/quiz` — "Quem é este dinossauro?")**: 10 perguntas sorteadas sem repetição, 4 alternativas, imagens do Cloudinary com blur progressivo que revelam a foto original ao responder, pistas de período e dieta em badges, feedback imediato acessível e score final com "Jogar novamente".
+  - 📦 **Exportar coleção**: botões **Exportar JSON** e **Exportar CSV** na página de favoritos (`/favorites`), gerando arquivos válidos com escape correto de CSV.
+  - 📲 **PWA offline**: Service Worker (`vite-plugin-pwa`/Workbox) com precache do shell, cache de imagens do Cloudinary, fontes e respostas da DinoAtlas API (`NetworkFirst`), além de manifest instalável com tema dark.
 - **Qualidade**
   - Estados de loading (skeletons), erro com retry e vazio com CTA.
   - Timeout de 10 s, retry com backoff e tratamento de 404.
@@ -96,6 +106,7 @@ O acervo tem **100 dinossauros**, com imagens, taxonomia, dimensões, descriçã
 | Rotas | React Router 6 |
 | Testes | Vitest, Testing Library e MSW |
 | E2E / A11y | Playwright e axe-core |
+| PWA | `vite-plugin-pwa` (Workbox) |
 | Deploy | Vercel (`vercel.json`) |
 
 ## 🚀 Como rodar
@@ -132,7 +143,7 @@ O projeto está preparado para a **Vercel**: `vercel.json` configura o fallback 
 npm run deploy
 ```
 
-> A URL pública será adicionada aqui após a autorização do deploy na conta Vercel.
+🌐 **URL pública de produção:** https://odinodex.vercel.app/
 
 ## 🔌 API
 
@@ -147,16 +158,18 @@ O contrato completo está documentado em [`docs/api-contract.md`](./docs/api-con
 ## 📁 Estrutura
 
 ```text
+public/
+└── icons/               # ícones PWA (192, 512, maskable e apple-touch-icon)
 src/
 ├── assets/branding/     # logo, marca, fanart (WebP) e favicon
 ├── components/
 │   ├── dino/            # DinoCard, DinoModal, DinoImage, abas e barras
-│   ├── layout/          # Header, Footer, AppLayout
-│   └── ui/              # Badge, Card, Modal, Tabs, Skeleton, EmptyState...
-├── hooks/               # useDinoCatalog, useFilters
-├── lib/                 # api, queries, lookups, filters, types, utils
+│   ├── layout/          # Header, Footer, AppLayout, FavoritesSidebar
+│   └── ui/              # Badge, Card, ErrorBoundary, Modal, Tabs, Skeleton, EmptyState...
+├── hooks/               # useDinoCatalog, useFilters, useFavorites
+├── lib/                 # api, queries, lookups, filters, types, utils, export
 ├── stores/              # favoritos (Zustand + persist)
-├── pages/               # Home, Atlas, Dex, Favorites, Compare, NotFound
+├── pages/               # Home, Atlas, Dex, Favorites, Compare, Quiz, NotFound
 ├── App.tsx
 └── main.tsx
 ```
@@ -164,16 +177,17 @@ src/
 ## 🧪 Qualidade
 
 ```bash
-npm run test          # 94 testes
-npm run test:e2e      # 21 testes
+npm run test          # 114 testes
+npm run test:e2e      # 27 testes
 npm run typecheck     # 0 erros
 npm run lint          # 0 warnings
-npm run build         # bundle JS ~89 kB gzip
+npm run build         # entry JS ~70 kB gzip + chunks lazy
 ```
 
-- Cobertura de `src/lib/`: **98,77%** de linhas.
-- Bundle JS: **88,73 kB gzip** (alvo: <200 kB).
-- axe-core: **0 violações critical/serious** em Home, Atlas e Dex (todas as abas, incluindo a sidebar de favoritos).
+- Cobertura de `src/lib/`: threshold ≥70% (provider v8).
+- Bundle JS: **69,92 kB gzip** no entry principal + chunks lazy por rota (alvo: <200 kB).
+- CI no GitHub Actions (`.github/workflows/ci.yml`): `typecheck`, `lint`, `test`, `build` e **Lighthouse CI** (`lighthouserc.json`) em Node 20.
+- axe-core: **0 violações critical/serious** em Home, Atlas, Dex (todas as abas, incluindo a sidebar de favoritos), Favoritos, Comparador e rota inexistente.
 - Estado persistido: **Zustand + localStorage** cobertos por testes unitários e de integração.
 
 ## 👤 Autor

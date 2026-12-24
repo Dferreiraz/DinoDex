@@ -2,9 +2,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 import DexPage from '../../src/pages/DexPage'
+import { mockDinosaurs } from '../mocks/handlers'
+import { server } from '../mocks/server'
 
 afterEach(cleanup)
 
@@ -35,6 +38,23 @@ describe('DexPage', () => {
       await screen.findByRole('heading', { level: 1, name: 'Tyrannosaurus Rex' })
     ).toBeInTheDocument()
     expect(screen.getAllByRole('tab')).toHaveLength(4)
+  })
+
+  it('reutiliza o registro do catálogo sem chamar o endpoint de detalhe', async () => {
+    let detailRequests = 0
+    server.use(
+      http.get('*/api/dinosaurs/:id', () => {
+        detailRequests += 1
+        return HttpResponse.json({ success: true, data: mockDinosaurs[0] })
+      })
+    )
+
+    renderDex('/dex/1')
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Tyrannosaurus Rex' })
+    ).toBeInTheDocument()
+    expect(detailRequests).toBe(0)
   })
 
   it('renderiza NotFoundPage para /dex/999', async () => {

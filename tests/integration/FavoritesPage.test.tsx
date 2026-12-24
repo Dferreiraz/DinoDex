@@ -37,6 +37,9 @@ describe('FavoritesPage', () => {
 
     expect(await screen.findByText('Nenhum favorito ainda')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Explorar o Atlas' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Comparar' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Exportar JSON' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Exportar CSV' })).not.toBeInTheDocument()
   })
 
   it('renderiza os dinossauros favoritados', async () => {
@@ -46,6 +49,23 @@ describe('FavoritesPage', () => {
     expect(await screen.findByText('Tyrannosaurus Rex')).toBeInTheDocument()
     expect(screen.getByText('Triceratops')).toBeInTheDocument()
     expect(screen.getByText('2 espécies')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Comparar' })).toHaveAttribute(
+      'href',
+      '/compare?ids=1,2'
+    )
+    expect(screen.getByRole('button', { name: 'Exportar JSON' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Exportar CSV' })).toBeInTheDocument()
+  })
+
+  it('link Comparar leva até os 3 primeiros favoritos para o comparador', async () => {
+    useFavoritesStore.setState({ favorites: [1, 2, 3] })
+    renderFavorites()
+
+    await screen.findByText('Tyrannosaurus Rex')
+    expect(screen.getByRole('link', { name: 'Comparar' })).toHaveAttribute(
+      'href',
+      '/compare?ids=1,2,3'
+    )
   })
 
   it('clicar no coração remove o favorito e volta ao estado vazio', async () => {

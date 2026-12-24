@@ -1,51 +1,108 @@
 import { useEffect, useState } from 'react'
 import type { EnrichedDinosaur } from '../../lib/types'
+import { getUncroppedImageUrl } from '../../lib/utils'
 import Skeleton from '../ui/Skeleton'
 
-export default function DinoImage({ dinosaur }: { dinosaur: EnrichedDinosaur }) {
-  const [src, setSrc] = useState(dinosaur.imagem)
+type DinoImageEntity = Pick<EnrichedDinosaur, 'id' | 'name' | 'imagem' | 'thumbnail'>
+type ImageStage = 'full' | 'thumbnail' | 'failed'
+type ImageStatus = 'loading' | 'loaded' | 'failed'
+
+const getInitialStage = (imagem: string, thumbnail: string): ImageStage =>
+  imagem ? 'full' : thumbnail ? 'thumbnail' : 'failed'
+
+interface DinoImageWithFallbackProps {
+  dinosaur: DinoImageEntity
+  alt?: string
+  width?: number
+  height?: number
+  className?: string
+  placeholderClassName?: string
+  loading?: 'eager' | 'lazy'
+  decoding?: 'async' | 'sync' | 'auto'
+  priority?: boolean
+  onStatusChange?: (status: ImageStatus) => void
+}
+
+export function DinoImageWithFallback({
+  dinosaur,
+  alt,
+  width,
+  height,
+  className = '',
+  placeholderClassName = 'text-sm text-paper-soft',
+  loading = 'lazy',
+  decoding = 'async',
+  priority = false,
+  onStatusChange,
+}: DinoImageWithFallbackProps) {
+  const { id, imagem, thumbnail } = dinosaur
+  const [stage, setStage] = useState<ImageStage>(() => getInitialStage(imagem, thumbnail))
   const [loaded, setLoaded] = useState(false)
-  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    setSrc(dinosaur.imagem)
+    setStage(getInitialStage(imagem, thumbnail))
     setLoaded(false)
-    setFailed(false)
-  }, [dinosaur.id, dinosaur.imagem])
+  }, [id, imagem, thumbnail])
+
+  const status: ImageStatus = stage === 'failed' ? 'failed' : loaded ? 'loaded' : 'loading'
+
+  useEffect(() => {
+    onStatusChange?.(status)
+  }, [onStatusChange, status])
+
+  if (stage === 'failed') {
+    return <p className={placeholderClassName}>Imagem indisponível</p>
+  }
+
+  const src =
+    stage === 'full' ? getUncroppedImageUrl(imagem) : getUncroppedImageUrl(thumbnail)
+
+  return (
+    <img
+      src={src}
+      alt={alt ?? dinosaur.name}
+      width={width}
+      height={height}
+      loading={loading}
+      decoding={decoding}
+      ref={(element) => {
+        if (priority) element?.setAttribute('fetchpriority', 'high')
+      }}
+      className={className}
+      onLoad={() => setLoaded(true)}
+      onError={() => {
+        setLoaded(false)
+        setStage((current) => (current === 'full' && thumbnail ? 'thumbnail' : 'failed'))
+      }}
+    />
+  )
+}
+
+export default function DinoImage({ dinosaur }: { dinosaur: EnrichedDinosaur }) {
+  const { id, imagem, thumbnail } = dinosaur
+  const [status, setStatus] = useState<ImageStatus>(() =>
+    getInitialStage(imagem, thumbnail) === 'failed' ? 'failed' : 'loading'
+  )
+
+  useEffect(() => {
+    setStatus(getInitialStage(imagem, thumbnail) === 'failed' ? 'failed' : 'loading')
+  }, [id, imagem, thumbnail])
 
   return (
     <figure>
       <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-atlas border border-ink-border bg-ink-alt p-3">
-        {!loaded && !failed && <Skeleton className="absolute inset-0 h-full w-full" />}
+        {status === 'loading' && <Skeleton className="absolute inset-0 h-full w-full" />}
 
-        {failed ? (
-          <p className="text-sm text-paper-soft">Imagem indisponível</p>
-        ) : (
-          <img
-            src={src}
-            alt={dinosaur.name}
-            width={800}
-            height={600}
-            loading="lazy"
-            decoding="async"
-            ref={(element) => {
-              // React 18 não conhece a prop fetchPriority; o atributo é aplicado no DOM.
-              element?.setAttribute('fetchpriority', 'high')
-            }}
-            className={`max-h-full max-w-full object-contain transition-opacity duration-300 ${
-              loaded ? 'opacity-100' : 'opacity-0'
-            }`}
-            onLoad={() => setLoaded(true)}
-            onError={() => {
-              if (src !== dinosaur.thumbnail) {
-                setSrc(dinosaur.thumbnail)
-                setLoaded(false)
-              } else {
-                setFailed(true)
-              }
-            }}
-          />
-        )}
+        <DinoImageWithFallback
+          dinosaur={dinosaur}
+          width={800}
+          height={600}
+          priority
+          className={`max-h-full max-w-full object-contain transition-opacity duration-300 ${
+            status === 'loaded' ? 'opacity-100' : 'opacity-0'
+          }`}
+          onStatusChange={setStatus}
+        />
       </div>
       <figcaption className="mt-2 font-mono text-[11px] text-ink/70">
         Imagem: {dinosaur.imageAuthor} — {dinosaur.imageLicense}
