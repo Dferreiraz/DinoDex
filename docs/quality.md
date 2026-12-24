@@ -1,29 +1,36 @@
 # Qualidade — DinoDex v2
 
-## Métricas alvo
+## Métricas alvo e resultado atual
 
-| Métrica | Alvo | Ferramenta |
+| Métrica | Alvo | Resultado atual / ferramenta |
 |---|---|---|
-| Lighthouse Performance | **> 90** | Lighthouse CI |
-| Lighthouse Accessibility | **> 95** | Lighthouse CI + axe |
-| Lighthouse Best Practices | **> 95** | Lighthouse CI |
-| Cobertura unitária | **> 70%** (80% em `lib/filters`, `lib/lookups`, `lib/utils`) | Vitest + v8 |
-| E2E | Smoke em 4 fluxos: home, atlas (busca+filtro+modal), dex (deep link+navegação), 404 | Playwright |
-| Bundle JS | **< 200 kB gzip** (sem imagens) | `vite build` + visualizador de bundle |
-| Erros de tipo | **0** (`tsc --noEmit`) | CI |
-| A11y automatizada | **0 violações sérias/críticas** | axe-core no Playwright |
-
-O Lighthouse CI roda no GitHub Actions e **falha o PR** se Performance < 90 ou Accessibility < 95.
+| Cobertura unitária | **> 70%** em `src/lib/` (threshold no `vite.config.ts`) | **98,77%** statements/lines, **95,45%** branches, **100%** functions (`vitest run --coverage`, provider v8) |
+| Testes unitários/integração | Cobrir lógica, hooks, store e páginas | **94 testes** em 16 arquivos (Vitest + Testing Library + MSW) |
+| E2E | Smoke dos fluxos principais | **21 testes** em 8 specs (Playwright, Chromium): home, atlas, dex, header, modal→dex, favoritos/comparador, 404, a11y |
+| Bundle JS | **< 200 kB gzip** | **89,19 kB gzip** no build atual (`dist/assets/index-*.js`; o README registra 88,73 kB gzip da medição anterior) |
+| Erros de tipo | **0** (`tsc --noEmit`) | `npm run typecheck` |
+| A11y automatizada | **0 violações sérias/críticas** | axe-core via `@axe-core/playwright` em `tests/e2e/a11y.spec.ts` (Home, Atlas e Dex com todas as abas) |
+| Lighthouse | Performance > 90 / A11y > 95 / Best Practices > 95 | **Não configurado atualmente** (sem Lighthouse CI no repositório) |
 
 ## Padrões de código
 
-- **ESLint** (`typescript-eslint`, `react-hooks`, `jsx-a11y`) + **Prettier**.
-- **Husky + lint-staged** no pre-commit (lint + format dos arquivos alterados).
-- **Conventional Commits:** `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`, `ci:`.
-- **Branches:** `feature/*`, `fix/*`, `docs/*`, `chore/*`.
-- **TypeScript strict**, sem `any` implícito; tipos da API isolados em `lib/types.ts`.
+- **ESLint** configurado em `.eslintrc.cjs` com `eslint:recommended`, `@typescript-eslint/recommended`, `react-hooks/recommended` e plugin `react-refresh` (`only-export-components`). **Não há `eslint-plugin-jsx-a11y` configurado**; o script `npm run lint` roda com `--max-warnings 0`.
+- **Prettier** (`.prettierrc`): sem ponto e vírgula, aspas simples, `printWidth: 100`, `trailingComma: "es5"`.
+- **TypeScript strict** (`tsconfig.json`), sem `any` implícito; tipos do contrato da API isolados em `src/lib/types.ts`.
+- **Conventional Commits** (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`, `ci:`) e branches `feature/*`, `fix/*`, `docs/*`, `chore/*` são convenções adotadas no histórico, **não automatizadas** por hooks ou CI.
+- **Estado atual de automação:** **não há Husky**, **lint-staged**, workflows de **GitHub Actions** nem **Lighthouse CI** configurados no repositório. As validações são executadas localmente pelos scripts npm:
 
-## Estrutura de PR
+```bash
+npm run typecheck     # tsc --noEmit
+npm run lint          # ESLint (0 warnings)
+npm run test          # Vitest (94 testes)
+npm run test:e2e      # Playwright (21 testes)
+npm run build         # tsc --noEmit && vite build
+```
+
+- **Auditoria de acessibilidade:** `tests/e2e/a11y.spec.ts` filtra violações de impacto `critical` ou `serious` do axe-core em Home, Atlas e scanner (incluindo todas as abas e a sidebar de favoritos).
+
+## Estrutura de PR (convenção)
 
 ```markdown
 ## O que muda
@@ -39,15 +46,4 @@ O Lighthouse CI roda no GitHub Actions e **falha o PR** se Performance < 90 ou A
 - [ ] `npm run lint` e `npm run typecheck` verdes
 - [ ] A11y verificada (teclado + axe)
 - [ ] Sem regressão de bundle
-```
-
-- Code review obrigatório (mesmo em projeto pessoal: força disciplina e gera histórico).
-- **Squash and merge** para histórico limpo.
-- Branch protection em `main`: CI obrigatório.
-
-## Pipelines GitHub Actions
-
-```text
-PR:     install → lint → typecheck → test (coverage) → build → lighthouse
-main:   deploy Vercel (preview por PR, produção no merge)
 ```

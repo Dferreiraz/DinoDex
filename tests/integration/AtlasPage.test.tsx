@@ -117,12 +117,12 @@ describe('AtlasPage', () => {
     expect(await getCards()).toHaveLength(24)
   })
 
-  it('expõe 10 opções de ordenação e restaura sort/order da URL', async () => {
+  it('expõe 12 opções de ordenação e restaura sort/order da URL', async () => {
     renderAtlas('/atlas?sort=id&order=desc')
 
     const select = screen.getByLabelText('Ordenar por')
     expect(select).toHaveValue('id:desc')
-    expect(within(select).getAllByRole('option')).toHaveLength(10)
+    expect(within(select).getAllByRole('option')).toHaveLength(12)
     expect((await getCards())[0]).toHaveAccessibleName(/Espécime 100/)
   })
 

@@ -27,6 +27,8 @@ const SORT_OPTIONS: { value: string; label: string }[] = [
   { value: 'weight:asc', label: 'Peso (menor→maior)' },
   { value: 'height:desc', label: 'Altura (maior→menor)' },
   { value: 'height:asc', label: 'Altura (menor→maior)' },
+  { value: 'estimatedSpeed:desc', label: 'Velocidade (maior→menor)' },
+  { value: 'estimatedSpeed:asc', label: 'Velocidade (menor→maior)' },
 ]
 
 const selectClass =

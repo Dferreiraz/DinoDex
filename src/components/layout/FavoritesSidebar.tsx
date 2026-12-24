@@ -5,6 +5,9 @@ import { useFavorites } from '../../hooks/useFavorites'
 import { getUncroppedImageUrl } from '../../lib/utils'
 import Skeleton from '../ui/Skeleton'
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
 interface FavoritesSidebarProps {
   defaultExpanded?: boolean
   expanded?: boolean
@@ -21,6 +24,7 @@ export default function FavoritesSidebar({
   const [confirmingClear, setConfirmingClear] = useState(false)
   const drawerTriggerRef = useRef<HTMLButtonElement>(null)
   const drawerCloseRef = useRef<HTMLButtonElement>(null)
+  const drawerRef = useRef<HTMLElement>(null)
 
   const { favorites, toggleFavorite, clearFavorites } = useFavorites()
   const { dinosaurs, isLoading } = useDinoCatalog()
@@ -55,6 +59,26 @@ export default function FavoritesSidebar({
       if (event.key === 'Escape') {
         event.preventDefault()
         setIsDrawerOpen(false)
+        return
+      }
+
+      if (event.key !== 'Tab') return
+
+      const nodes = drawerRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+      if (!nodes || nodes.length === 0) {
+        event.preventDefault()
+        return
+      }
+
+      const first = nodes[0]
+      const last = nodes[nodes.length - 1]
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
       }
     }
 
@@ -268,6 +292,7 @@ export default function FavoritesSidebar({
             className="absolute inset-0 bg-black/60"
           />
           <aside
+            ref={drawerRef}
             id="favorites-drawer"
             role="dialog"
             aria-modal="true"

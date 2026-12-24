@@ -1,7 +1,7 @@
 import type { EnrichedDinosaur } from '../../lib/types'
-import { getUncroppedImageUrl } from '../../lib/utils'
 import Badge from '../ui/Badge'
 import Card from '../ui/Card'
+import { DinoImageWithFallback } from './DinoImage'
 import FavoriteButton from './FavoriteButton'
 
 interface DinoCardProps {
@@ -21,13 +21,11 @@ export default function DinoCard({ dinosaur, onClick }: DinoCardProps) {
         </div>
 
         <div className="my-3 flex h-40 items-center justify-center overflow-hidden rounded-atlas-sm bg-ink-alt p-2">
-          <img
-            src={getUncroppedImageUrl(dinosaur.thumbnail || dinosaur.imagem)}
-            alt={dinosaur.name}
-            loading="lazy"
-            decoding="async"
+          <DinoImageWithFallback
+            dinosaur={dinosaur}
             width={400}
             height={300}
+            placeholderClassName="text-xs text-paper-soft"
             className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
           />
         </div>

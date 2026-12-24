@@ -14,6 +14,7 @@ import Skeleton from '../components/ui/Skeleton'
 import Tabs from '../components/ui/Tabs'
 import { useDinoCatalog } from '../hooks/useDinoCatalog'
 import { ApiRequestError } from '../lib/api'
+import { filterDinosaurs } from '../lib/filters'
 import { enrichDinosaur } from '../lib/lookups'
 import { dinosaurQueryOptions } from '../lib/queries'
 import { formatMeasurement, normalizeText } from '../lib/utils'
@@ -129,10 +130,11 @@ export default function DexPage() {
       return
     }
 
-    const found = dinosaurs.find(
-      (dino) =>
-        normalizeText(dino.name).includes(term) || normalizeText(dino.genus).includes(term)
-    )
+    const [found] = filterDinosaurs(dinosaurs, {
+      search: raw,
+      dietId: null,
+      periodId: null,
+    })
 
     if (found) {
       setSearchFeedback('')
