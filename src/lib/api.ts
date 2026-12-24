@@ -1,5 +1,4 @@
 import type {
-  ApiError,
   Clade,
   Classification,
   Continent,
@@ -80,7 +79,51 @@ const buildUrl = (path: string, params?: object) => {
   return url.toString()
 }
 
-async function request<T>(path: string, params?: object): Promise<T> {
+type UnknownRecord = Record<string, unknown>
+
+const isRecord = (value: unknown): value is UnknownRecord =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+const isFiniteNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value)
+
+const isDinosaur = (value: unknown): value is Dinosaur => {
+  if (!isRecord(value)) return false
+  if (!isFiniteNumber(value.id) || typeof value.name !== 'string') return false
+
+  if (value.continentId !== undefined && !isFiniteNumber(value.continentId)) return false
+
+  if (
+    value.countryId !== undefined &&
+    (!Array.isArray(value.countryId) || !value.countryId.every(isFiniteNumber))
+  ) {
+    return false
+  }
+
+  if (
+    value.formationId !== undefined &&
+    (!Array.isArray(value.formationId) || !value.formationId.every(isFiniteNumber))
+  ) {
+    return false
+  }
+
+  return true
+}
+
+const isListResponse = (payload: unknown): boolean =>
+  isRecord(payload) && payload.success === true && Array.isArray(payload.data)
+
+const isDinosaurListResponse = (payload: unknown): boolean =>
+  isListResponse(payload) && (payload as ListResponse<unknown>).data.every(isDinosaur)
+
+const isDinosaurItemResponse = (payload: unknown): boolean =>
+  isRecord(payload) && payload.success === true && isDinosaur(payload.data)
+
+async function request<T>(
+  path: string,
+  params?: object,
+  validate?: (payload: unknown) => boolean
+): Promise<T> {
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
 
@@ -90,17 +133,27 @@ async function request<T>(path: string, params?: object): Promise<T> {
       signal: controller.signal,
     })
 
-    const payload = (await response.json().catch(() => null)) as T | ApiError | null
+    const payload = (await response.json().catch(() => null)) as unknown
 
     if (!response.ok) {
       const message =
-        payload && typeof payload === 'object' && 'message' in payload
+        isRecord(payload) && 'message' in payload
           ? String(payload.message)
           : `Erro HTTP ${response.status}`
       throw new ApiRequestError(message, response.status)
     }
 
     if (payload === null) {
+      throw new ApiRequestError('Resposta inválida da API.', response.status)
+    }
+
+    if (isRecord(payload) && payload.success === false) {
+      const message =
+        typeof payload.message === 'string' ? payload.message : 'Erro retornado pela API.'
+      throw new ApiRequestError(message, response.status)
+    }
+
+    if (validate && !validate(payload)) {
       throw new ApiRequestError('Resposta inválida da API.', response.status)
     }
 
@@ -119,23 +172,28 @@ async function request<T>(path: string, params?: object): Promise<T> {
 }
 
 export const getDinosaurs = (params?: DinosaurListParams) =>
-  request<ListResponse<Dinosaur>>('/api/dinosaurs', params)
+  request<ListResponse<Dinosaur>>('/api/dinosaurs', params, isDinosaurListResponse)
 
-export const getDinosaur = (id: number) => request<ItemResponse<Dinosaur>>(`/api/dinosaurs/${id}`)
+export const getDinosaur = (id: number) =>
+  request<ItemResponse<Dinosaur>>(`/api/dinosaurs/${id}`, undefined, isDinosaurItemResponse)
 
-export const getDiets = () => request<ListResponse<Diet>>('/api/diets')
+export const getDiets = () => request<ListResponse<Diet>>('/api/diets', undefined, isListResponse)
 
-export const getPeriods = () => request<ListResponse<Period>>('/api/periods')
+export const getPeriods = () =>
+  request<ListResponse<Period>>('/api/periods', undefined, isListResponse)
 
-export const getFamilies = () => request<ListResponse<Family>>('/api/families')
+export const getFamilies = () =>
+  request<ListResponse<Family>>('/api/families', undefined, isListResponse)
 
-export const getClades = () => request<ListResponse<Clade>>('/api/clades')
+export const getClades = () => request<ListResponse<Clade>>('/api/clades', undefined, isListResponse)
 
-export const getHabitats = () => request<ListResponse<Habitat>>('/api/habitats')
+export const getHabitats = () =>
+  request<ListResponse<Habitat>>('/api/habitats', undefined, isListResponse)
 
-export const getEpochs = () => request<ListResponse<Epoch>>('/api/epochs')
+export const getEpochs = () => request<ListResponse<Epoch>>('/api/epochs', undefined, isListResponse)
 
 export const getClassifications = () =>
-  request<ListResponse<Classification>>('/api/classifications')
+  request<ListResponse<Classification>>('/api/classifications', undefined, isListResponse)
 
-export const getContinents = () => request<ListResponse<Continent>>('/api/continents')
+export const getContinents = () =>
+  request<ListResponse<Continent>>('/api/continents', undefined, isListResponse)

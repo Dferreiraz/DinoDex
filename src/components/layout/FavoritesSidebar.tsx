@@ -229,7 +229,7 @@ export default function FavoritesSidebar({
                 <div className="flex items-center justify-between gap-2">
                   {favoriteCount >= 2 ? (
                     <Link
-                      to="/compare"
+                      to={`/compare?ids=${favorites.slice(0, 3).join(',')}`}
                       onClick={closeDrawer}
                       className="rounded-atlas-sm border border-ink-border px-2.5 py-1.5 text-xs font-medium text-paper transition-colors hover:border-brand hover:text-brand"
                     >

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import EmptyState from '../components/ui/EmptyState'
 import Skeleton from '../components/ui/Skeleton'
 import { useDinoCatalog } from '../hooks/useDinoCatalog'
@@ -9,9 +10,32 @@ const MAX_COMPARE = 3
 
 const numberLabel = (dino: EnrichedDinosaur) => `#${String(dino.id).padStart(3, '0')}`
 
+const parseCompareIds = (raw: string | null): number[] => {
+  if (!raw) return []
+
+  const ids: number[] = []
+
+  raw.split(',').forEach((part) => {
+    const parsed = Number(part.trim())
+
+    if (
+      Number.isInteger(parsed) &&
+      parsed > 0 &&
+      !ids.includes(parsed) &&
+      ids.length < MAX_COMPARE
+    ) {
+      ids.push(parsed)
+    }
+  })
+
+  return ids
+}
+
 export default function ComparePage() {
   const { dinosaurs, isLoading, isError, error, refetch } = useDinoCatalog()
-  const [selectedIds, setSelectedIds] = useState<number[]>([])
+  const [searchParams, setSearchParams] = useSearchParams()
+  const idsParam = searchParams.get('ids')
+  const selectedIds = useMemo(() => parseCompareIds(idsParam), [idsParam])
 
   const selectedDinos = useMemo(
     () =>
@@ -26,13 +50,25 @@ export default function ComparePage() {
   )
   const atLimit = selectedIds.length >= MAX_COMPARE
 
+  const updateSelectedIds = (nextIds: number[]) => {
+    const params = new URLSearchParams(searchParams)
+
+    if (nextIds.length > 0) {
+      params.set('ids', nextIds.join(','))
+    } else {
+      params.delete('ids')
+    }
+
+    setSearchParams(params, { replace: true })
+  }
+
   const addSpecimen = (id: number) => {
     if (!id || atLimit || selectedIds.includes(id)) return
-    setSelectedIds((current) => [...current, id])
+    updateSelectedIds([...selectedIds, id])
   }
 
   const removeSpecimen = (id: number) =>
-    setSelectedIds((current) => current.filter((item) => item !== id))
+    updateSelectedIds(selectedIds.filter((item) => item !== id))
 
   const textRows: { label: string; render: (dino: EnrichedDinosaur) => string }[] = [
     { label: 'Nome', render: (dino) => dino.name },
@@ -110,7 +146,7 @@ export default function ComparePage() {
         {selectedIds.length > 0 && (
           <button
             type="button"
-            onClick={() => setSelectedIds([])}
+            onClick={() => updateSelectedIds([])}
             className="rounded-atlas-sm border border-ink-border px-4 py-2 text-sm text-paper-soft transition-colors hover:border-brand hover:text-paper"
           >
             Limpar

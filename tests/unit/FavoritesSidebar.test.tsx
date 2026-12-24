@@ -102,6 +102,17 @@ describe('FavoritesSidebar', () => {
     expect(screen.getByRole('link', { name: 'Explorar Atlas' })).toBeInTheDocument()
   })
 
+  it('link Comparar abre o comparador com até 3 favoritos', async () => {
+    useFavoritesStore.setState({ favorites: [1, 2, 3] })
+    renderSidebar({ defaultExpanded: true })
+
+    await screen.findByRole('link', { name: /Tyrannosaurus Rex/ })
+    expect(screen.getByRole('link', { name: 'Comparar' })).toHaveAttribute(
+      'href',
+      '/compare?ids=1,2,3'
+    )
+  })
+
   it('drawer mobile abre e fecha com Escape', async () => {
     const user = userEvent.setup()
     useFavoritesStore.setState({ favorites: [1] })
