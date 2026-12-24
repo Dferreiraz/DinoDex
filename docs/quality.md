@@ -18,7 +18,7 @@
 - **Prettier** (`.prettierrc`): sem ponto e vírgula, aspas simples, `printWidth: 100`, `trailingComma: "es5"`.
 - **TypeScript strict** (`tsconfig.json`), sem `any` implícito; tipos do contrato da API isolados em `src/lib/types.ts`.
 - **Conventional Commits** (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`, `ci:`) e branches `feature/*`, `fix/*`, `docs/*`, `chore/*` são convenções adotadas no histórico, **não automatizadas** por hooks.
-- **Estado atual de automação:** o **GitHub Actions** está configurado em `.github/workflows/ci.yml` e roda em `push`/`pull_request` para `main`, com **Node 20**:
+- **Estado atual de automação:** o **GitHub Actions** está configurado em `.github/workflows/ci.yml` e roda em `push`/`pull_request` para `main`, com **Node 22**:
   - job `quality`: `npm ci` → `npm run typecheck` → `npm run lint` → `npm run test` → `npm run build`;
   - job `lighthouse` (`needs: quality`): `npm ci` → `npm run build` → `npx --yes @lhci/cli@0.14.0 autorun`, usando `lighthouserc.json` (preview em `localhost:4173`, URLs `/`, `/atlas` e `/dex/1`, thresholds em modo `warn`).
   - Estão **pendentes**: **Husky/lint-staged** (hooks locais de pré-commit).
